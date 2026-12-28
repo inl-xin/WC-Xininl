@@ -1,0 +1,4 @@
+{
+  "tests/test_excel_csv_import_export.py::test_import_from_template_and_roundtrip": true,
+  "tests/test_adapters.py::test_main_window_startup": true
+}
