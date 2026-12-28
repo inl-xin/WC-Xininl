@@ -1,22 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Machine-bound encryption for device credentials at rest (stdlib only).
+"""Decrypt-only migration for legacy encrypted device credentials.
 
-v2 scheme (current): PBKDF2-HMAC-SHA256 derives ONE master key from the
-machine identity (Windows MachineGuid / /etc/machine-id, fallback
-MAC+hostname+user) or the WC_CREDENTIAL_KEY env override. The master key
-is derived once per process and cached; each value gets a random nonce,
-keystream = HMAC-SHA256(master, nonce||counter) XOR plaintext, plus an
-HMAC tag (encrypt-then-MAC). Stored: ``enc:v2:<base64(nonce16||cipher||tag32)>``
-
-v1 (legacy, decrypt-only): per-value salt + PBKDF2 per value. That cost
-~80-200ms per password, so importing/saving 126 devices re-derived
-thousands of times and froze the UI for minutes. v1 values still decrypt
-and are migrated to v2 on next save. Values without a prefix are legacy
-plaintext and pass through decrypt unchanged.
-
-Protects against casual disclosure of config/devices.json; not a
-substitute for OS account security (same user/machine can decrypt, by
-design, for unattended login).
+Credentials are now stored in plaintext in config/devices.json (user
+decision, 2026-12-28). This module only retains the ability to decrypt
+legacy ``enc:v1:`` / ``enc:v2:`` values written by earlier versions so
+they load transparently; the next save writes them back as plaintext.
+Plaintext values pass through decrypt unchanged. Log masking lives in
+core.logger.SensitiveDataFilter and is unaffected.
 """
 import base64
 import getpass
@@ -24,7 +14,6 @@ import hashlib
 import hmac
 import os
 import platform
-import secrets
 import socket
 import threading
 import uuid
@@ -113,19 +102,6 @@ def is_legacy_encrypted(value) -> bool:
     return isinstance(value, str) and value.startswith(_LEGACY_PREFIX)
 
 
-def encrypt(value: str) -> str:
-    if not value or (isinstance(value, str) and value.startswith(PREFIX)):
-        return value or ""
-    # legacy v1 / plaintext input is (re)encrypted as v2
-    if is_legacy_encrypted(value):
-        value = decrypt(value)
-    key = _master_key()
-    nonce = secrets.token_bytes(16)
-    plain = value.encode("utf-8")
-    cipher = bytes(a ^ b for a, b in zip(plain, _keystream(key, nonce, len(plain))))
-    tag = hmac.new(key, b"tag" + nonce + cipher, hashlib.sha256).digest()
-    return PREFIX + base64.b64encode(nonce + cipher + tag).decode("ascii")
-
 
 def decrypt(value: str) -> str:
     """Decrypt enc:v2/enc:v1; legacy plaintext passes through unchanged.
@@ -170,16 +146,6 @@ def decrypt_many(values):
             return ""
     with ThreadPoolExecutor(max_workers=min(8, (os.cpu_count() or 4))) as ex:
         return list(ex.map(_one, values))
-
-
-def encrypt_sensitive(obj):
-    """Deep-copy obj encrypting values under sensitive keys (for extra dicts)."""
-    if isinstance(obj, dict):
-        return {k: (encrypt(v) if k.lower() in _SENSITIVE_KEYS and isinstance(v, str)
-                    else encrypt_sensitive(v)) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [encrypt_sensitive(v) for v in obj]
-    return obj
 
 
 def decrypt_sensitive(obj):

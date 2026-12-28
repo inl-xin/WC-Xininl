@@ -24,6 +24,15 @@ from core.i18n import tr
 logger = get_logger("DeviceManager")
 
 
+def _to_plaintext(value) -> str:
+    """Plaintext for saving: unwrap legacy enc:v1:/enc:v2: if still in memory."""
+    try:
+        return credential_store.decrypt(value or "")
+    except Exception:
+        logger.warning("旧加密凭据解密失败（可能来自其他机器），口令置空需重填")
+        return ""
+
+
 class DeviceManager:
     """Central registry and controller for all registered surveillance devices."""
 
@@ -550,7 +559,7 @@ class DeviceManager:
             logger.exception(f"测试连接时发生未预期异常: {e}")
             return False, tr("devmgr.test_exception", err=str(e)), []
     def save_devices(self):
-        """Serialize devices to JSON config file (credentials encrypted at rest)."""
+        """Serialize devices to JSON config file (credentials stored in plaintext)."""
         if self._batch_depth > 0:
             self._save_pending = True
             return
@@ -563,7 +572,7 @@ class DeviceManager:
                 "ip": dev.ip,
                 "port": dev.port,
                 "username": dev.username,
-                "password": credential_store.encrypt(dev.password),
+                "password": _to_plaintext(dev.password),
                 "protocol": dev.protocol.value if isinstance(dev.protocol, ProtocolType) else str(dev.protocol),
                 "rtsp_port": dev.rtsp_port,
                 "vendor": getattr(dev, "vendor", ""),
@@ -578,11 +587,11 @@ class DeviceManager:
                         "is_ptz": ch.is_ptz,
                         "is_enabled": getattr(ch, "is_enabled", True),
                         "device_id": dev.device_id,
-                        "extra": credential_store.encrypt_sensitive(ch.extra)
+                        "extra": credential_store.decrypt_sensitive(ch.extra)
                     }
                     for ch in dev.channels
                 ],
-                "extra": credential_store.encrypt_sensitive(dev.extra)
+                "extra": credential_store.decrypt_sensitive(dev.extra)
             }
             data.append(dev_dict)
 
@@ -893,9 +902,8 @@ class DeviceManager:
             elif not isinstance(data, list):
                 data = []
 
-            _needs_migration = any(
-                isinstance(i, dict) and i.get("password") and
-                not str(i["password"]).startswith("enc:v2:") for i in data)
+            # Legacy enc:v1:/enc:v2: credentials decrypt in memory on load;
+            # the next save_devices() writes them back as plaintext.
             # parallel-decrypt legacy v1 passwords (PBKDF2 per value)
             _pw = credential_store.decrypt_many(
                 [i.get("password") or "" if isinstance(i, dict) else "" for i in data])
@@ -924,8 +932,5 @@ class DeviceManager:
                 self._devices[dev.device_id] = dev
 
             logger.info(f"成功加载 {len(self._devices)} 个设备配置")
-            if _needs_migration:
-                logger.info("检测到旧明文凭据，自动迁移为加密存储")
-                self.save_devices()
         except Exception as e:
             logger.error(f"加载设备配置失败: {e}")
