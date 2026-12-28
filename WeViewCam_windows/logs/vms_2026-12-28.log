@@ -1,0 +1,617 @@
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpjiv2mvqf/backup.json
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmpq_km_s5o/devices.csv
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp3mvykq0v.json
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpl0012n1g.json
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpgiyq7mwb.json
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:02:19] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:02:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Main Gate NVR] user_id=1001
+[2026-12-28 09:02:20] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Main Gate NVR] 连接成功，检测到 0 个通道
+[2026-12-28 09:02:20] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:02:20] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:02:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.101:8000
+[2026-12-28 09:02:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test NVR] user_id=1001
+[2026-12-28 09:02:20] [WARNING] [VMS.i18n:MainThread] Missing i18n key 'nonexistent.key.xyz' for 'zh_CN'
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpk5q983i1/backup.json
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmpdj3jkd34/devices.csv
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpwvmznffd.json
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp2wbo7qb6.json
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp21g9uine.json
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:02:25] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 Excel: /tmp/tmp9zm_oa84/exported.xlsx
+[2026-12-28 09:02:25] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 CSV: /tmp/tmp9zm_oa84/exported.csv
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:26] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:26] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:02:26] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Main Gate NVR] user_id=1001
+[2026-12-28 09:02:26] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Main Gate NVR] 连接成功，检测到 0 个通道
+[2026-12-28 09:02:26] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:02:26] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:02:26] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:02:26] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.101:8000
+[2026-12-28 09:02:26] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test NVR] user_id=1001
+[2026-12-28 09:02:26] [WARNING] [VMS.i18n:MainThread] Missing i18n key 'nonexistent.key.xyz' for 'zh_CN'
+[2026-12-28 09:03:06] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:06] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpkhvhk8n4/backup.json
+[2026-12-28 09:03:06] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:06] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmp1paaov8_/devices.csv
+[2026-12-28 09:03:06] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:06] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpy__xgnbe.json
+[2026-12-28 09:03:06] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpe2393tkz.json
+[2026-12-28 09:03:07] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:07] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmphynp18vo.json
+[2026-12-28 09:03:08] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:08] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:08] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 09:03:08] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 Excel: /tmp/tmpmrkxrvcl/exported.xlsx
+[2026-12-28 09:03:08] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 CSV: /tmp/tmpmrkxrvcl/exported.csv
+[2026-12-28 09:03:08] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:08] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:09] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:09] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:03:09] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Main Gate NVR] user_id=1001
+[2026-12-28 09:03:09] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Main Gate NVR] 连接成功，检测到 0 个通道
+[2026-12-28 09:03:09] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:09] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:09] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:09] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.101:8000
+[2026-12-28 09:03:09] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test NVR] user_id=1001
+[2026-12-28 09:03:10] [INFO ] [VMS.MainWindow:MainThread] 应用程序正在退出，清理流资源...
+[2026-12-28 09:03:10] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 09:03:10] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:10] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:10] [WARNING] [VMS.i18n:MainThread] Missing i18n key 'nonexistent.key.xyz' for 'zh_CN'
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:13] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 10.0.0.1:8000
+[2026-12-28 09:03:13] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Hik Device] user_id=1001
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6100
+[2026-12-28 09:03:13] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6100
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6100
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 00:00:00 -> 2026-09-15 23:59:59
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 按文件名回放: test_file.mp4
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 正在连接大华设备 [Dahua Test Device] 192.168.1.100:37777
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 正在模拟连接大华设备: 192.168.1.100:37777
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备登录成功 [Dahua Test Device] user_id=5001
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华通道 1 实时预览 (win_id=1001)
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 实时预览 (handle=5101)
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 大华抓图并保存至: test_snap.jpg
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 大华开始本地录像至 test_rec.mp4 (handle=5101)
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 大华停止本地录像 handle=5101
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华按时间回放 通道 1 (win_id=0)
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 录像回放 (handle=5201)
+[2026-12-28 09:03:13] [INFO ] [VMS.DahuaAdapter:MainThread] 注销大华设备 [Dahua Test Device] user_id=5001
+[2026-12-28 09:03:13] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF] 10.0.0.3:8000...
+[2026-12-28 09:03:13] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF]
+[2026-12-28 09:03:13] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF]
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:03:13] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test Reopen Dev] user_id=1001
+[2026-12-28 09:03:13] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Test Reopen Dev] 连接成功，更新通道数: 0
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6101
+[2026-12-28 09:03:13] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6101
+[2026-12-28 09:03:13] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: Ch 1 (句柄: 6101)
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6101
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6102
+[2026-12-28 09:03:13] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6102
+[2026-12-28 09:03:13] [INFO ] [VMS.PlayerController:MainThread] 视口 1 已无缝切换/重开流 (码流=0): handle=6102
+[2026-12-28 09:03:13] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6102
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 10:00:00 -> 2026-09-15 12:00:00
+[2026-12-28 09:03:13] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开启录像回放: Ch 1 (句柄: 3001)
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 12:00:00 -> 22222
+[2026-12-28 09:03:13] [INFO ] [VMS.PlayerController:MainThread] 回放视口 1 已无缝重开流适配新分辨率: handle=3001
+[2026-12-28 09:03:13] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='139873650474256'>
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 获取 NET_DVR_GET_IPPARACFG_V40 成功: dwStartDChan=33, dwDChanNum=128, 固件原始dwGroupNum=2, 实际解析总组数=2
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=0, 组=0, 槽=0, 通道号=33, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=1, 组=0, 槽=1, 通道号=34, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=2, 组=0, 槽=2, 通道号=35, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=3, 组=0, 槽=3, 通道号=36, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=4, 组=0, 槽=4, 通道号=37, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=63, 组=0, 槽=63, 通道号=96, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=64, 组=1, 槽=0, 通道号=97, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 128 个 (未绑定前端插槽 64 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 128 个通道, 在线: 128, 离线: 0 | 首批通道: [33:通道 1, 34:通道 2, 35:通道 3], 末尾通道: [158:通道 126, 159:通道 127, 160:通道 128]
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='139873653539184'>
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 48 个 (未绑定前端插槽 0 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 48 个通道, 在线: 48, 离线: 0 | 首批通道: [33:通道 1, 34:通道 2, 35:通道 3], 末尾通道: [78:通道 46, 79:通道 47, 80:通道 48]
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpe23a9byf.json
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp_huooh2c.json
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpw1ycup2g.json
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:13] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmptojgnwxu.json
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp9jize9sb/backup.json
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmpjwbk1rof/devices.csv
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:03:15] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Main Gate NVR] user_id=1001
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Main Gate NVR] 连接成功，检测到 0 个通道
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.101:8000
+[2026-12-28 09:03:15] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test NVR] user_id=1001
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 Excel: /tmp/tmp3rrml3pn/exported.xlsx
+[2026-12-28 09:03:15] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 CSV: /tmp/tmp3rrml3pn/exported.csv
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.MainWindow:MainThread] 应用程序正在退出，清理流资源...
+[2026-12-28 09:03:15] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 09:03:15] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:15] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:15] [WARNING] [VMS.i18n:MainThread] Missing i18n key 'nonexistent.key.xyz' for 'zh_CN'
+[2026-12-28 09:03:15] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF Outdoor Cam] 192.168.1.188:80...
+[2026-12-28 09:03:15] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF Outdoor Cam]
+[2026-12-28 09:03:15] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6103
+[2026-12-28 09:03:15] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6103
+[2026-12-28 09:03:15] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF Outdoor Cam]
+[2026-12-28 09:03:15] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6104
+[2026-12-28 09:03:15] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6104
+[2026-12-28 09:03:16] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:16] [INFO ] [VMS.DeviceTree:MainThread] [DeviceTree] 渲染设备 [NVR-01] (ID:dev1): 总通道数=6, 过滤后可见通道数=5
+[2026-12-28 09:03:16] [INFO ] [VMS.DeviceTree:MainThread] [DeviceTree] 设备节点展开: [海康] NVR-01 (192.168.1.100) [5/5 在线], 包含子节点数: 0
+[2026-12-28 09:03:16] [INFO ] [VMS.DeviceTree:MainThread] [DeviceTree] 渲染设备 [NVR-01] (ID:dev1): 总通道数=6, 过滤后可见通道数=5
+[2026-12-28 09:03:17] [INFO ] [VMS.MainWindow:MainThread] 应用程序正在退出，清理流资源...
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 09:03:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:17] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: 通道1 (句柄: 101)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [2] 开始实时预览: 通道1 (句柄: 102)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开始实时预览: 通道2 (句柄: 103)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开始实时预览: 通道1 (句柄: 104)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [2] 开始实时预览: 通道2 (句柄: 105)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [2] 开始实时预览: 东门枪机 (句柄: 77)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: CH1 (句柄: 42)
+[2026-12-28 09:03:17] [INFO ] [VMS.PlayerController:MainThread] 设备 [dev_rc] 断开/重连前已安全停止视口: [0]
+[2026-12-28 09:03:17] [INFO ] [VMS.DeviceManager:MainThread] 设备 [NVR] 连接成功，更新通道数: 1
+[2026-12-28 10:29:12] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:12] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 10:29:12] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 10:29:12] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:12] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:12] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:12] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpw6cj49ma/backup.json
+[2026-12-28 10:29:12] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:12] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmpri_43mul/devices.csv
+[2026-12-28 10:29:14] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:14] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 10:29:14] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 10:29:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:17] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 10:29:17] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 10:29:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:17] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpozh0sb2s/backup.json
+[2026-12-28 10:29:17] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 10:29:17] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmpr7bnb611/devices.csv
+[2026-12-28 10:34:03] [INFO ] [VMS.VendorDetect:MainThread] vendor detect 127.0.0.1: hikvision via ISAPI
+[2026-12-28 10:34:04] [INFO ] [VMS.VendorDetect:MainThread] vendor detect 127.0.0.1: dahua via Dahua CGI
+[2026-12-28 10:34:08] [INFO ] [VMS.VendorDetect:MainThread] vendor detect 127.0.0.1: hikvision via ISAPI
+[2026-12-28 10:34:08] [INFO ] [VMS.VendorDetect:MainThread] vendor detect 127.0.0.1: dahua via Dahua CGI
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3340
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3343
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3347
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3349
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3351
+[2026-12-28 03:31:14] [WARNING] [VMS.bridge32_client:MainThread] bridge32 timeout after 0.5s, restarting
+[2026-12-28 03:31:14] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3353
+[2026-12-28 03:31:15] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3355
+[2026-12-28 03:31:15] [INFO ] [VMS.bridge32_client:MainThread] bridge32 started pid=3358
+[2026-12-28 03:31:42] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/39423 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:31:42] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:31:42] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:31:42] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/41780 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:31:45] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/39173 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:31:57] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/39061 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:31:58] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 注册需鉴权, 已下发 401 挑战
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 目录更新: 1 个通道
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 已下发 Catalog 查询 -> 34020000001320000001
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 通道目录 [国标测试设备]: 1 个
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 点播建立 通道 34020000001310000001 RTP->37884 转发->37886
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F010190000046
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F0100000000B5
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 已发送 BYE 通道 34020000001310000001
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/32967 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:31:58] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:02] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (2s 无心跳)
+[2026-12-28 03:32:03] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (1s 无心跳)
+[2026-12-28 03:32:13] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/49293 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:32:13] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:32:13] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 注册需鉴权, 已下发 401 挑战
+[2026-12-28 03:32:13] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 目录更新: 1 个通道
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 已下发 Catalog 查询 -> 34020000001320000001
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 通道目录 [国标测试设备]: 1 个
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 点播建立 通道 34020000001310000001 RTP->48071 转发->48073
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F010190000046
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F0100000000B5
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 已发送 BYE 通道 34020000001310000001
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/47857 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:32:14] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:18] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (2s 无心跳)
+[2026-12-28 03:32:19] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (1s 无心跳)
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:19] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 10.0.0.1:8000
+[2026-12-28 03:32:19] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Hik Device] user_id=1001
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6100
+[2026-12-28 03:32:19] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6100
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6100
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 00:00:00 -> 2026-09-15 23:59:59
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 按文件名回放: test_file.mp4
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 正在连接大华设备 [Dahua Test Device] 192.168.1.100:37777
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 正在模拟连接大华设备: 192.168.1.100:37777
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备登录成功 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华通道 1 实时预览 (win_id=1001)
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 实时预览 (handle=5101)
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 大华抓图并保存至: test_snap.jpg
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 大华开始本地录像至 test_rec.mp4 (handle=5101)
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 大华停止本地录像 handle=5101
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华按时间回放 通道 1 (win_id=0)
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 录像回放 (handle=5201)
+[2026-12-28 03:32:19] [INFO ] [VMS.DahuaAdapter:MainThread] 注销大华设备 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:19] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF] 10.0.0.3:8000...
+[2026-12-28 03:32:19] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF]
+[2026-12-28 03:32:19] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF]
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 03:32:19] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test Reopen Dev] user_id=1001
+[2026-12-28 03:32:19] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Test Reopen Dev] 连接成功，更新通道数: 0
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6101
+[2026-12-28 03:32:19] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6101
+[2026-12-28 03:32:19] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: Ch 1 (句柄: 6101)
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6101
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6102
+[2026-12-28 03:32:19] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6102
+[2026-12-28 03:32:19] [INFO ] [VMS.PlayerController:MainThread] 视口 1 已无缝切换/重开流 (码流=0): handle=6102
+[2026-12-28 03:32:19] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6102
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 10:00:00 -> 2026-09-15 12:00:00
+[2026-12-28 03:32:19] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开启录像回放: Ch 1 (句柄: 3001)
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 12:00:00 -> 22222
+[2026-12-28 03:32:19] [INFO ] [VMS.PlayerController:MainThread] 回放视口 1 已无缝重开流适配新分辨率: handle=3001
+[2026-12-28 03:32:19] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='124202475214544'>
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 获取 NET_DVR_GET_IPPARACFG_V40 成功: dwStartDChan=33, dwDChanNum=128, 固件原始dwGroupNum=2, 实际解析总组数=2
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=0, 组=0, 槽=0, 通道号=33, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=1, 组=0, 槽=1, 通道号=34, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=2, 组=0, 槽=2, 通道号=35, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=3, 组=0, 槽=3, 通道号=36, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=4, 组=0, 槽=4, 通道号=37, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=63, 组=0, 槽=63, 通道号=96, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=64, 组=1, 槽=0, 通道号=97, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 128 个 (未绑定前端插槽 64 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 128 个通道, 在线: 128, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [158:Channel 126, 159:Channel 127, 160:Channel 128]
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='124202473862928'>
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 48 个 (未绑定前端插槽 0 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:19] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 48 个通道, 在线: 48, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [78:Channel 46, 79:Channel 47, 80:Channel 48]
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:21] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 10.0.0.1:8000
+[2026-12-28 03:32:21] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Hik Device] user_id=1001
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6100
+[2026-12-28 03:32:21] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6100
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6100
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 00:00:00 -> 2026-09-15 23:59:59
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 按文件名回放: test_file.mp4
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 正在连接大华设备 [Dahua Test Device] 192.168.1.100:37777
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 正在模拟连接大华设备: 192.168.1.100:37777
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备登录成功 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华通道 1 实时预览 (win_id=1001)
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 实时预览 (handle=5101)
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 大华抓图并保存至: test_snap.jpg
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 大华开始本地录像至 test_rec.mp4 (handle=5101)
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 大华停止本地录像 handle=5101
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华按时间回放 通道 1 (win_id=0)
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 录像回放 (handle=5201)
+[2026-12-28 03:32:21] [INFO ] [VMS.DahuaAdapter:MainThread] 注销大华设备 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:21] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF] 10.0.0.3:8000...
+[2026-12-28 03:32:21] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF]
+[2026-12-28 03:32:21] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF]
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 03:32:21] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test Reopen Dev] user_id=1001
+[2026-12-28 03:32:21] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Test Reopen Dev] 连接成功，更新通道数: 0
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6101
+[2026-12-28 03:32:21] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6101
+[2026-12-28 03:32:21] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: Ch 1 (句柄: 6101)
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6101
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6102
+[2026-12-28 03:32:21] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6102
+[2026-12-28 03:32:21] [INFO ] [VMS.PlayerController:MainThread] 视口 1 已无缝切换/重开流 (码流=0): handle=6102
+[2026-12-28 03:32:21] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6102
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 10:00:00 -> 2026-09-15 12:00:00
+[2026-12-28 03:32:21] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开启录像回放: Ch 1 (句柄: 3001)
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 12:00:00 -> 22222
+[2026-12-28 03:32:21] [INFO ] [VMS.PlayerController:MainThread] 回放视口 1 已无缝重开流适配新分辨率: handle=3001
+[2026-12-28 03:32:21] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='134740079842256'>
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 获取 NET_DVR_GET_IPPARACFG_V40 成功: dwStartDChan=33, dwDChanNum=128, 固件原始dwGroupNum=2, 实际解析总组数=2
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=0, 组=0, 槽=0, 通道号=33, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=1, 组=0, 槽=1, 通道号=34, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=2, 组=0, 槽=2, 通道号=35, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=3, 组=0, 槽=3, 通道号=36, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=4, 组=0, 槽=4, 通道号=37, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=63, 组=0, 槽=63, 通道号=96, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=64, 组=1, 槽=0, 通道号=97, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 128 个 (未绑定前端插槽 64 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 128 个通道, 在线: 128, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [158:Channel 126, 159:Channel 127, 160:Channel 128]
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='134740080295520'>
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 48 个 (未绑定前端插槽 0 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:21] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 48 个通道, 在线: 48, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [78:Channel 46, 79:Channel 47, 80:Channel 48]
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:25] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 10.0.0.1:8000
+[2026-12-28 03:32:25] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Hik Device] user_id=1001
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6100
+[2026-12-28 03:32:25] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6100
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6100
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 00:00:00 -> 2026-09-15 23:59:59
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 按文件名回放: test_file.mp4
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 正在连接大华设备 [Dahua Test Device] 192.168.1.100:37777
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 正在模拟连接大华设备: 192.168.1.100:37777
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备登录成功 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华通道 1 实时预览 (win_id=1001)
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 实时预览 (handle=5101)
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 大华抓图并保存至: test_snap.jpg
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 大华开始本地录像至 test_rec.mp4 (handle=5101)
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 大华停止本地录像 handle=5101
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华按时间回放 通道 1 (win_id=0)
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 录像回放 (handle=5201)
+[2026-12-28 03:32:25] [INFO ] [VMS.DahuaAdapter:MainThread] 注销大华设备 [Dahua Test Device] user_id=5001
+[2026-12-28 03:32:25] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF] 10.0.0.3:8000...
+[2026-12-28 03:32:25] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF]
+[2026-12-28 03:32:25] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF]
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 03:32:25] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test Reopen Dev] user_id=1001
+[2026-12-28 03:32:25] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Test Reopen Dev] 连接成功，更新通道数: 0
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6101
+[2026-12-28 03:32:25] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6101
+[2026-12-28 03:32:25] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: Ch 1 (句柄: 6101)
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6101
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6102
+[2026-12-28 03:32:25] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6102
+[2026-12-28 03:32:25] [INFO ] [VMS.PlayerController:MainThread] 视口 1 已无缝切换/重开流 (码流=0): handle=6102
+[2026-12-28 03:32:25] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6102
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 10:00:00 -> 2026-09-15 12:00:00
+[2026-12-28 03:32:25] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开启录像回放: Ch 1 (句柄: 3001)
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 12:00:00 -> 22222
+[2026-12-28 03:32:25] [INFO ] [VMS.PlayerController:MainThread] 回放视口 1 已无缝重开流适配新分辨率: handle=3001
+[2026-12-28 03:32:25] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='131169993104448'>
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 获取 NET_DVR_GET_IPPARACFG_V40 成功: dwStartDChan=33, dwDChanNum=128, 固件原始dwGroupNum=2, 实际解析总组数=2
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=0, 组=0, 槽=0, 通道号=33, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=1, 组=0, 槽=1, 通道号=34, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=2, 组=0, 槽=2, 通道号=35, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=3, 组=0, 槽=3, 通道号=36, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=4, 组=0, 槽=4, 通道号=37, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=63, 组=0, 槽=63, 通道号=96, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=64, 组=1, 槽=0, 通道号=97, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 128 个 (未绑定前端插槽 64 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 128 个通道, 在线: 128, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [158:Channel 126, 159:Channel 127, 160:Channel 128]
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='131169994504624'>
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 48 个 (未绑定前端插槽 0 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:32:25] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 48 个通道, 在线: 48, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [78:Channel 46, 79:Channel 47, 80:Channel 48]
+[2026-12-28 03:32:25] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/54640 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:32:25] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:32:25] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 注册需鉴权, 已下发 401 挑战
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 目录更新: 1 个通道
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 已下发 Catalog 查询 -> 34020000001320000001
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 通道目录 [国标测试设备]: 1 个
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 点播建立 通道 34020000001310000001 RTP->55304 转发->55306
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F010190000046
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F0100000000B5
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 已发送 BYE 通道 34020000001310000001
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/38049 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:32:26] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:30] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (2s 无心跳)
+[2026-12-28 03:32:31] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (1s 无心跳)
+[2026-12-28 03:33:08] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:08] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.1:80
+[2026-12-28 03:33:08] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:08] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0402 speed=4
+[2026-12-28 03:33:08] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:15] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:33:20] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 10.0.0.1:8000
+[2026-12-28 03:33:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Hik Device] user_id=1001
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6100
+[2026-12-28 03:33:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6100
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6100
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 00:00:00 -> 2026-09-15 23:59:59
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 按文件名回放: test_file.mp4
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 正在连接大华设备 [Dahua Test Device] 192.168.1.100:37777
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 正在模拟连接大华设备: 192.168.1.100:37777
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备登录成功 [Dahua Test Device] user_id=5001
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华通道 1 实时预览 (win_id=1001)
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 实时预览 (handle=5101)
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 大华抓图并保存至: test_snap.jpg
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 大华开始本地录像至 test_rec.mp4 (handle=5101)
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 大华停止本地录像 handle=5101
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaSDK:MainThread] [模拟模式] 开启大华按时间回放 通道 1 (win_id=0)
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 大华设备 [Dahua Test Device] 通道 1 成功启动原生 SDK 录像回放 (handle=5201)
+[2026-12-28 03:33:20] [INFO ] [VMS.DahuaAdapter:MainThread] 注销大华设备 [Dahua Test Device] user_id=5001
+[2026-12-28 03:33:20] [INFO ] [VMS.OnvifAdapter:MainThread] 正在通过 ONVIF 协议连接设备 [ONVIF] 10.0.0.3:8000...
+[2026-12-28 03:33:20] [INFO ] [VMS.OnvifAdapter:MainThread] [模拟模式] ONVIF 设备登录成功 [ONVIF]
+[2026-12-28 03:33:20] [INFO ] [VMS.OnvifAdapter:MainThread] ONVIF 设备已注销 [ONVIF]
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 03:33:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test Reopen Dev] user_id=1001
+[2026-12-28 03:33:20] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Test Reopen Dev] 连接成功，更新通道数: 0
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6101
+[2026-12-28 03:33:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6101
+[2026-12-28 03:33:20] [INFO ] [VMS.PlayerController:MainThread] 槽位 [0] 开始实时预览: Ch 1 (句柄: 6101)
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6101
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] [测试环境] VLC 未安装，返回模拟播放句柄: handle=6102
+[2026-12-28 03:33:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备使用 RTSP 备选引擎拉流: 通道=1, handle=6102
+[2026-12-28 03:33:20] [INFO ] [VMS.PlayerController:MainThread] 视口 1 已无缝切换/重开流 (码流=0): handle=6102
+[2026-12-28 03:33:20] [INFO ] [VMS.RtspPlayer:MainThread] 停止 RTSP 播放 handle=6102
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 10:00:00 -> 2026-09-15 12:00:00
+[2026-12-28 03:33:20] [INFO ] [VMS.PlayerController:MainThread] 槽位 [1] 开启录像回放: Ch 1 (句柄: 3001)
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 开始回放通道 1: 2026-09-15 12:00:00 -> 22222
+[2026-12-28 03:33:20] [INFO ] [VMS.PlayerController:MainThread] 回放视口 1 已无缝重开流适配新分辨率: handle=3001
+[2026-12-28 03:33:20] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='124457107442816'>
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 获取 NET_DVR_GET_IPPARACFG_V40 成功: dwStartDChan=33, dwDChanNum=128, 固件原始dwGroupNum=2, 实际解析总组数=2
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=0, 组=0, 槽=0, 通道号=33, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=1, 组=0, 槽=1, 通道号=34, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=2, 组=0, 槽=2, 通道号=35, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=3, 组=0, 槽=3, 通道号=36, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=4, 组=0, 槽=4, 通道号=37, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=63, 组=0, 槽=63, 通道号=96, StreamType=0, IPID=1, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 插槽数据采样: global_idx=64, 组=1, 槽=0, 通道号=97, StreamType=0, IPID=0, IPIDHigh=0, Enable=0
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 128 个 (未绑定前端插槽 64 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 128 个通道, 在线: 128, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [158:Channel 126, 159:Channel 127, 160:Channel 128]
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 开始解析设备通道 user_id=1: 模拟通道数=0, 模拟起始通道=1
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] NET_DVR_GET_DIGITAL_CHANNEL_STATE 查询未返回或设备未支持, 状态码: <MagicMock name='mock.get_last_error()' id='124457107912704'>
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] 成功通过工作状态 (NET_DVR_GetDVRWorkState_V30) 获取通道信号状态
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] CVR待机就绪模式: 总通道数 48 个 (未绑定前端插槽 0 个), 将通道统一置为就绪在线状态供用户点播和回放
+[2026-12-28 03:33:20] [INFO ] [VMS.HCNetSDK:MainThread] [HikvisionDriver] 通道解析完毕: 总计检出 48 个通道, 在线: 48, 离线: 0 | 首批通道: [33:Channel 1, 34:Channel 2, 35:Channel 3], 末尾通道: [78:Channel 46, 79:Channel 47, 80:Channel 48]
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:23] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:41:00] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] TIANDY_SDK_MOCK=1，天地伟业 SDK 不加载
+[2026-12-28 03:41:00] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 模拟登录天地伟业设备 192.0.2.1:3000
+[2026-12-28 03:41:00] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业预览 通道1 win=0
+[2026-12-28 03:41:00] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=5 speed=4
+[2026-12-28 03:41:00] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=6 speed=4
+[2026-12-28 03:41:05] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] TIANDY_SDK_MOCK=1，天地伟业 SDK 不加载
+[2026-12-28 03:41:05] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 模拟登录天地伟业设备 192.0.2.1:3000
+[2026-12-28 03:41:05] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业预览 通道1 win=0
+[2026-12-28 03:41:05] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=5 speed=4
+[2026-12-28 03:41:05] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=6 speed=4
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:41:05] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/33038 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:41:05] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 注册需鉴权, 已下发 401 挑战
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 目录更新: 1 个通道
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 已下发 Catalog 查询 -> 34020000001320000001
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 通道目录 [国标测试设备]: 1 个
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 点播建立 通道 34020000001310000001 RTP->57024 转发->57026
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F010190000046
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F0100000000B5
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 已发送 BYE 通道 34020000001310000001
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/45479 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:41:05] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:41:10] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (2s 无心跳)
+[2026-12-28 03:41:10] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (1s 无心跳)
