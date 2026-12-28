@@ -32,4 +32,4 @@ Ubuntu: 同上，入口 `WeViewCam_ubuntu/main.py`。
 
 ## 来源 / Credits
 
-基于开源项目 WeViewCam（MIT）二次开发，保留原 LICENSE。
+本项目基于开源项目 [WeViewCam](https://github.com/langdalebecks204-bit/WeViewCam)（MIT 协议）二次开发：保留其统一设备树、ONVIF/RTSP 与局域网发现等基础，在此之上新增台账字段、清单导入品牌推断、全品牌自动识别、宇视/天地伟业原生适配、GB28181 国标接入、32 位旧机桥接与 Google Material 界面。原项目版权归其作者所有，LICENSE 随仓库保留。
