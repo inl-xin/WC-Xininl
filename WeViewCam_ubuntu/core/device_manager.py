@@ -5,6 +5,7 @@ Handles device persistence, adapter lifecycle, and channel directory indexing.
 """
 
 import json
+import re
 import os
 import sys
 import uuid
@@ -17,6 +18,7 @@ from core.base_adapter import (
     ProtocolType
 )
 from core.logger import get_logger
+from core import credential_store
 from core.i18n import tr
 
 logger = get_logger("DeviceManager")
@@ -508,7 +510,7 @@ class DeviceManager:
             logger.exception(f"测试连接时发生未预期异常: {e}")
             return False, tr("devmgr.test_exception", err=str(e)), []
     def save_devices(self):
-        """Serialize devices to JSON config file."""
+        """Serialize devices to JSON config file (credentials encrypted at rest)."""
         os.makedirs(os.path.dirname(self.config_path), exist_ok=True)
         data = []
         for dev in self._devices.values():
@@ -518,7 +520,7 @@ class DeviceManager:
                 "ip": dev.ip,
                 "port": dev.port,
                 "username": dev.username,
-                "password": dev.password,
+                "password": credential_store.encrypt(dev.password),
                 "protocol": dev.protocol.value if isinstance(dev.protocol, ProtocolType) else str(dev.protocol),
                 "rtsp_port": dev.rtsp_port,
                 "vendor": getattr(dev, "vendor", ""),
@@ -533,11 +535,11 @@ class DeviceManager:
                         "is_ptz": ch.is_ptz,
                         "is_enabled": getattr(ch, "is_enabled", True),
                         "device_id": dev.device_id,
-                        "extra": ch.extra
+                        "extra": credential_store.encrypt_sensitive(ch.extra)
                     }
                     for ch in dev.channels
                 ],
-                "extra": dev.extra
+                "extra": credential_store.encrypt_sensitive(dev.extra)
             }
             data.append(dev_dict)
 
@@ -555,10 +557,14 @@ class DeviceManager:
         ip = raw.get("ip") or "127.0.0.1"
         port = int(raw.get("port") or 8000)
         username = raw.get("username") or "admin"
-        password = raw.get("password") or ""
+        try:
+            password = credential_store.decrypt(raw.get("password") or "")
+        except Exception:
+            logger.warning("设备凭据解密失败（可能来自其他机器），口令置空需重填")
+            password = ""
         protocol_str = str(raw.get("protocol") or "hikvision")
         rtsp_port = int(raw.get("rtsp_port") or raw.get("rtspPort") or 554)
-        extra = raw.get("extra") or {}
+        extra = credential_store.decrypt_sensitive(raw.get("extra") or {})
         vendor = str(raw.get("vendor") or raw.get("manufacturer") or raw.get("brand") or extra.get("vendor") or "").strip()
         model = str(raw.get("model") or raw.get("device_model") or raw.get("modelName") or extra.get("model") or "").strip()
         serial_no = str(raw.get("serial_no") or raw.get("serialNo") or raw.get("serial_number") or raw.get("sn") or extra.get("serial_no") or "").strip()
@@ -573,7 +579,7 @@ class DeviceManager:
             is_ptz = ch.get("is_ptz", ch.get("isPtz", False))
             is_enabled = ch.get("is_enabled", ch.get("isEnabled", ch.get("enabled", True)))
             ch_dev_id = ch.get("device_id") or ch.get("deviceId") or device_id
-            ch_extra = ch.get("extra") or {}
+            ch_extra = credential_store.decrypt_sensitive(ch.get("extra") or {})
             normalized_channels.append(ChannelInfo(
                 channel_no=ch_no,
                 name=ch_name,
@@ -726,7 +732,7 @@ class DeviceManager:
         try:
             content = json.loads(clean_text)
         except json.JSONDecodeError as jde:
-            preview = clean_text[:100] if len(clean_text) > 100 else clean_text
+            preview = re.sub(r'(?i)("(?:password|passwd|pwd|gb_password|secret|token)"\s*:\s*")[^"]*"', r"\1***\"", clean_text[:200])[:100]
             logger.error(f"JSON 解析失败 ({jde.msg}, line {jde.lineno}, col {jde.colno}): {preview!r}")
             return False, tr(
                 "devmgr.err_invalid_json",
@@ -859,5 +865,8 @@ class DeviceManager:
                 self._devices[dev.device_id] = dev
 
             logger.info(f"成功加载 {len(self._devices)} 个设备配置")
+            if any(isinstance(i, dict) and i.get("password") and not credential_store.is_encrypted(i["password"]) for i in data):
+                logger.info("检测到旧明文凭据，自动迁移为加密存储")
+                self.save_devices()
         except Exception as e:
             logger.error(f"加载设备配置失败: {e}")

@@ -34,10 +34,20 @@ from core.base_adapter import (
 )
 from core.logger import get_logger
 from adapters.gb28181.sip_server import (
-    DEFAULT_SERVER_ID, GB28181Server, PlaySession,
+    DEFAULT_SERVER_ID, GB28181Server, PlaySession, valid_gb_id,
     PTZ_DOWN, PTZ_FOCUS_FAR, PTZ_FOCUS_NEAR, PTZ_LEFT, PTZ_RIGHT, PTZ_UP,
     PTZ_ZOOM_IN, PTZ_ZOOM_OUT,
 )
+
+
+def _extra_num(extra, key, default, lo, hi, cast=float):
+    """Config values come from device JSON: never let a malformed/huge
+    value crash login or pin a thread/port range."""
+    try:
+        value = cast(extra.get(key, default))
+    except (TypeError, ValueError):
+        return cast(default)
+    return max(cast(lo), min(cast(hi), value))
 
 logger = get_logger("GB28181Adapter")
 
@@ -69,6 +79,14 @@ class _SharedServers:
         with cls._lock:
             existing = cls._servers.get(server.sip_port)
             if existing is not None:
+                if (existing.password != server.password
+                        or existing.server_id != server.server_id):
+                    # One listener per port: the first config wins.  Say so
+                    # loudly instead of silently weakening another device's
+                    # auth expectations.
+                    logger.warning(
+                        f"GB28181 端口 {server.sip_port} 已有共享服务, "
+                        f"新设备的服务器ID/密码配置被忽略 (以首个为准)")
                 cls._refcounts[server.sip_port] += 1
                 return existing
             if not server.start():
@@ -105,18 +123,28 @@ class GB28181Adapter(BaseDeviceAdapter):
             or device_info.serial_no
             or ""
         )
-        sip_port = int(extra.get("gb_sip_port") or 0)
+        if self.device_id and not valid_gb_id(self.device_id):
+            logger.warning(f"GB28181 国标设备 ID 不合法, 已忽略: "
+                           f"{self.device_id[:32]!r}")
+            self.device_id = ""
+        sip_port = _extra_num(extra, "gb_sip_port", 0, 0, 65535, int)
         if not sip_port:
             sip_port = device_info.port if device_info.port not in (0, 8000) else 5060
-        self.sip_port = sip_port
+        self.sip_port = sip_port if 1 <= sip_port <= 65535 else 5060
         self.server_id = str(extra.get("gb_server_id") or DEFAULT_SERVER_ID)
+        if not valid_gb_id(self.server_id):
+            self.server_id = DEFAULT_SERVER_ID
         self.domain = str(extra.get("gb_domain") or self.server_id[:10])
+        if not valid_gb_id(self.domain):
+            self.domain = self.server_id[:10]
         # gb_password explicitly set (even empty) wins over device password
         self.gb_password = str(extra["gb_password"]) if "gb_password" in extra \
             else (device_info.password or "")
-        self.heartbeat_timeout = float(extra.get("gb_heartbeat_timeout") or 180)
-        self.wait_register = float(extra.get("gb_wait_register", 5))
-        self.rtp_port_base = int(extra.get("gb_rtp_port_base") or 30000)
+        self.heartbeat_timeout = _extra_num(
+            extra, "gb_heartbeat_timeout", 180, 1, 3600)
+        self.wait_register = _extra_num(extra, "gb_wait_register", 5, 0, 30)
+        self.rtp_port_base = _extra_num(
+            extra, "gb_rtp_port_base", 30000, 1024, 63000, int)
         self._server: Optional[GB28181Server] = None
         self._sessions: Dict[int, PlaySession] = {}       # handle -> session
         self._player_handles: Dict[int, int] = {}         # handle -> VLC handle
@@ -181,6 +209,8 @@ class GB28181Adapter(BaseDeviceAdapter):
             if online:
                 dev = online[0]
                 self.device_id = dev.device_id
+                logger.warning(f"GB28181 未配置设备 ID, 已采用首个注册设备 "
+                               f"{dev.device_id} (建议配置 gb_device_id 并设密码)")
         if dev is None or not dev.online:
             logger.warning(f"GB28181 设备 {self.device_id or '(未配置)'} 未注册, 无通道")
             return []
@@ -223,7 +253,8 @@ class GB28181Adapter(BaseDeviceAdapter):
         if not channel_id:
             logger.error(f"GB28181 预览失败: 通道 {channel_no} 不在目录中")
             return -1
-        offset = next(self._port_counter) * 4
+        # Wrap within a bounded port window instead of marching past 65535.
+        offset = (next(self._port_counter) % 512) * 4
         rtp_port = self.rtp_port_base + offset
         forward_port = rtp_port + 2
         session = self._server.invite_play(self.device_id, channel_id,
