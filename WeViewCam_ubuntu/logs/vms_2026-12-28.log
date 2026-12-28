@@ -1,0 +1,81 @@
+[2026-12-28 09:03:18] [WARNING] [VMS.RtspPlayer:MainThread] 未检测到 64 位 libvlc 运行时 (No module named 'vlc')，RTSP 将尝试启用 OpenCV/FFmpeg 软解回退。
+[2026-12-28 09:03:18] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:18] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpwcbcqeb0/backup.json
+[2026-12-28 09:03:18] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:18] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 CSV: /tmp/tmptrc_zflj/devices.csv
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmp5ij6d6xz.json
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpqrvdzzxq.json
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 1 台设备配置到 JSON: /tmp/tmpe2ddbim7.json
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:19] [ERROR] [VMS.RtspPlayer:MainThread] ❌ VLC 模块不可用，所有 RTSP 播放将被拒绝。请运行 bash install.sh 安装依赖。
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 Excel: /tmp/tmpt28tblny/exported.xlsx
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceManager:MainThread] 已成功导出 4 台设备配置到 CSV: /tmp/tmpt28tblny/exported.csv
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceDiscovery:MainThread] [Dahua] 开始恢复出厂: ip=192.168.1.120 port=37777 http=80 mac=3C:EF:8C:11:22:33
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceDiscovery:MainThread] [Dahua] Login attempt=1 login_id=42 err=
+[2026-12-28 09:03:19] [INFO ] [VMS.DeviceDiscovery:MainThread] [Dahua] ControlDevice(RESTOREDEFAULT, 0x80000000) ok=True err=0
+[2026-12-28 09:03:20] [INFO ] [VMS.DeviceDiscovery:MainThread] [Dahua] 首次指令后端口存活探测 still_alive=False
+[2026-12-28 09:03:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.100:8000
+[2026-12-28 09:03:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Main Gate NVR] user_id=1001
+[2026-12-28 09:03:20] [INFO ] [VMS.DeviceManager:MainThread] 设备 [Main Gate NVR] 连接成功，检测到 0 个通道
+[2026-12-28 09:03:20] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:20] [INFO ] [VMS.DeviceManager:MainThread] 成功加载 1 个设备配置
+[2026-12-28 09:03:20] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:20] [INFO ] [VMS.HCNetSDK:MainThread] [模拟模式] 正在模拟连接海康设备: 192.168.1.101:8000
+[2026-12-28 09:03:20] [INFO ] [VMS.HikvisionAdapter:MainThread] 海康设备登录成功 [Test NVR] user_id=1001
+[2026-12-28 09:03:21] [INFO ] [VMS.MainWindow:MainThread] 应用程序正在退出，清理流资源...
+[2026-12-28 09:03:21] [INFO ] [VMS.PlayerController:MainThread] 已停止所有视口播放会话
+[2026-12-28 09:03:21] [INFO ] [VMS.HCNetSDK:MainThread] 检测到 HIK_SDK_MOCK 环境变量，启用协议模拟模式。
+[2026-12-28 09:03:21] [INFO ] [VMS.DahuaSDK:MainThread] 检测到 DAHUA_SDK_MOCK 环境变量，启用大华协议模拟模式。
+[2026-12-28 09:03:21] [WARNING] [VMS.i18n:MainThread] Missing i18n key 'nonexistent.key.xyz' for 'zh_CN'
+[2026-12-28 03:32:06] [WARNING] [VMS.RtspPlayer:MainThread] 未检测到 64 位 libvlc 运行时 (No module named 'vlc')，RTSP 将尝试启用 OpenCV/FFmpeg 软解回退。
+[2026-12-28 03:32:06] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/55270 server_id=34020000002000000001 domain=3402000000 鉴权=开启
+[2026-12-28 03:32:06] [WARNING] [VMS.GB28181Adapter:MainThread] GB28181 设备 34020000001320000001 尚未注册 (已等待 0s), 服务保持监听, 请核对设备国标服务器地址/ID/密码配置
+[2026-12-28 03:32:06] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 注册需鉴权, 已下发 401 挑战
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 设备 34020000001320000001 目录更新: 1 个通道
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 已下发 Catalog 查询 -> 34020000001320000001
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 通道目录 [国标测试设备]: 1 个
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 点播建立 通道 34020000001310000001 RTP->50703 转发->50705
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F010190000046
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 PTZ -> 34020000001310000001 PTZCmd=A50F0100000000B5
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 已发送 BYE 通道 34020000001310000001
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181Adapter:MainThread] GB28181 设备已注销 [国标测试设备]
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 SIP 服务器已启动 udp/57148 server_id=34020000002000000001 domain=3402000000 鉴权=关闭(默认接受)
+[2026-12-28 03:32:07] [INFO ] [VMS.GB28181:MainThread] GB28181 设备注册成功 34020000001320000001 from 127.0.0.1:5099
+[2026-12-28 03:32:11] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (2s 无心跳)
+[2026-12-28 03:32:12] [WARNING] [VMS.GB28181:gb28181-watchdog] GB28181 设备 34020000001320000001 心跳超时下线 (1s 无心跳)
+[2026-12-28 03:33:16] [WARNING] [VMS.RtspPlayer:MainThread] 未检测到 64 位 libvlc 运行时 (No module named 'vlc')，RTSP 将尝试启用 OpenCV/FFmpeg 软解回退。
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:16] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [WARNING] [VMS.RtspPlayer:MainThread] 未检测到 64 位 libvlc 运行时 (No module named 'vlc')，RTSP 将尝试启用 OpenCV/FFmpeg 软解回退。
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视预览 通道1 win=0
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0504 speed=4
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 宇视 PTZ 通道1 code=0x0908 speed=4
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] 模拟登录宇视设备 192.0.2.10:80
+[2026-12-28 03:33:20] [INFO ] [VMS.UniviewDriver:MainThread] [模拟模式] UNIVIEW_SDK_MOCK=1，宇视 SDK 不加载
+[2026-12-28 03:41:01] [WARNING] [VMS.RtspPlayer:MainThread] 未检测到 64 位 libvlc 运行时 (No module named 'vlc')，RTSP 将尝试启用 OpenCV/FFmpeg 软解回退。
+[2026-12-28 03:41:01] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] TIANDY_SDK_MOCK=1，天地伟业 SDK 不加载
+[2026-12-28 03:41:01] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 模拟登录天地伟业设备 192.0.2.1:3000
+[2026-12-28 03:41:01] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业预览 通道1 win=0
+[2026-12-28 03:41:01] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=5 speed=4
+[2026-12-28 03:41:01] [INFO ] [VMS.TiandyDriver:MainThread] [模拟模式] 天地伟业 PTZ 通道1 action=6 speed=4
