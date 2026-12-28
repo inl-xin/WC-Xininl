@@ -38,6 +38,8 @@ class DeviceManager:
         self._devices: Dict[str, DeviceInfo] = {}
         self._adapters: Dict[str, BaseDeviceAdapter] = {}
         self._before_disconnect_callbacks: List[Callable[[str], None]] = []
+        self._batch_depth = 0
+        self._save_pending = False
         if auto_load:
             self.load_devices()
 
@@ -57,6 +59,15 @@ class DeviceManager:
         """Factory method to instantiate the correct vendor adapter."""
         from adapters.factory import create_device_adapter
         return create_device_adapter(device_info)
+
+    def _begin_batch(self):
+        self._batch_depth += 1
+
+    def _end_batch(self):
+        self._batch_depth = max(0, self._batch_depth - 1)
+        if self._batch_depth == 0 and self._save_pending:
+            self._save_pending = False
+            self.save_devices()
 
     @staticmethod
     def _is_custom_name(name: Optional[str]) -> bool:
@@ -249,10 +260,10 @@ class DeviceManager:
                 logger.warning(f"设备 IP:端口 ({dev.ip}:{dev.port}) 与现有设备 '{dev.name}' 重复")
 
         self._devices[device.device_id] = device
-        adapter = self.create_adapter(device)
-        self._adapters[device.device_id] = adapter
 
         if auto_connect:
+            adapter = self.create_adapter(device)
+            self._adapters[device.device_id] = adapter
             if adapter.login():
                 device.is_connected = True
                 probed = adapter.get_channels()
@@ -278,7 +289,7 @@ class DeviceManager:
                 logger.warning(f"更新设备前注销异常: {e}")
 
         self._devices[device.device_id] = device
-        self._adapters[device.device_id] = self.create_adapter(device)
+        self._adapters.pop(device.device_id, None)  # recreated lazily on use
         self.save_devices()
         return True
 
@@ -540,6 +551,9 @@ class DeviceManager:
             return False, tr("devmgr.test_exception", err=str(e)), []
     def save_devices(self):
         """Serialize devices to JSON config file (credentials encrypted at rest)."""
+        if self._batch_depth > 0:
+            self._save_pending = True
+            return
         os.makedirs(os.path.dirname(self.config_path), exist_ok=True)
         data = []
         for dev in self._devices.values():
@@ -708,7 +722,7 @@ class DeviceManager:
             logger.error(f"导出设备配置失败: {e}")
             return False
 
-    def import_devices(self, source_path: str, overwrite: bool = False) -> Tuple[bool, str, int]:
+    def import_devices(self, source_path: str, overwrite: bool = False, progress_cb=None, cancel_cb=None) -> Tuple[bool, str, int]:
         """Import devices from a backup JSON, Excel (.xlsx), or CSV file with robust checks."""
         if not os.path.exists(source_path):
             return False, tr("devmgr.err_file_not_found", path=source_path), 0
@@ -718,7 +732,7 @@ class DeviceManager:
             try:
                 from core.device_excel_helper import DeviceExcelHelper
                 raw_list = DeviceExcelHelper.parse_table_file(source_path)
-                return self.import_devices_from_list(raw_list, overwrite=overwrite)
+                return self.import_devices_from_list(raw_list, overwrite=overwrite, progress_cb=progress_cb, cancel_cb=cancel_cb)
             except Exception as e:
                 logger.error(f"解析表格文件 ({source_path}) 失败: {e}")
                 return False, tr("devmgr.err_parse_table", err=str(e)), 0
@@ -736,7 +750,7 @@ class DeviceManager:
             logger.error(f"导入设备配置文件读取异常: {e}")
             return False, tr("devmgr.err_read_backup", err=str(e)), 0
 
-    def import_devices_from_bytes(self, raw_bytes: bytes, overwrite: bool = False) -> Tuple[bool, str, int]:
+    def import_devices_from_bytes(self, raw_bytes: bytes, overwrite: bool = False, progress_cb=None, cancel_cb=None) -> Tuple[bool, str, int]:
         """Import devices from raw bytes with auto encoding detection (UTF-8, UTF-8-BOM, UTF-16)."""
         if not raw_bytes or not raw_bytes.strip():
             return False, tr("devmgr.err_empty_bytes"), 0
@@ -747,9 +761,9 @@ class DeviceManager:
         else:
             text = raw_bytes.decode("utf-8-sig", errors="replace")
 
-        return self.import_devices_from_text(text, overwrite=overwrite)
+        return self.import_devices_from_text(text, overwrite=overwrite, progress_cb=progress_cb, cancel_cb=cancel_cb)
 
-    def import_devices_from_text(self, text: str, overwrite: bool = False) -> Tuple[bool, str, int]:
+    def import_devices_from_text(self, text: str, overwrite: bool = False, progress_cb=None, cancel_cb=None) -> Tuple[bool, str, int]:
         """Import devices directly from JSON string."""
         if not text:
             return False, tr("devmgr.err_empty_text"), 0
@@ -778,20 +792,25 @@ class DeviceManager:
         else:
             return False, tr("devmgr.err_invalid_format"), 0
 
-        return self.import_devices_from_list(raw_list, overwrite=overwrite)
+        return self.import_devices_from_list(raw_list, overwrite=overwrite, progress_cb=progress_cb, cancel_cb=cancel_cb)
 
-    def import_devices_from_list(self, raw_list: List[Dict[str, Any]], overwrite: bool = False) -> Tuple[bool, str, int]:
+    def import_devices_from_list(self, raw_list: List[Dict[str, Any]], overwrite: bool = False, progress_cb=None, cancel_cb=None) -> Tuple[bool, str, int]:
         """Core worker to import devices from a standardized list of dicts."""
         if not raw_list:
             return False, tr("devmgr.err_no_devices_detected"), 0
 
+        self._begin_batch()
         try:
             if overwrite:
                 for dev_id in list(self._devices.keys()):
                     self.remove_device(dev_id)
 
+            ip_index = {(d.ip, d.port): d_id for d_id, d in self._devices.items()}
             imported_count = 0
+            total = len(raw_list)
             for raw_dev in raw_list:
+                if cancel_cb is not None and cancel_cb():
+                    break
                 norm = self._normalize_device_dict(raw_dev)
                 dev_obj = DeviceInfo(
                     device_id=norm["device_id"],
@@ -816,10 +835,7 @@ class DeviceManager:
                 if dev_obj.device_id in self._devices:
                     existing_id = dev_obj.device_id
                 else:
-                    for d_id, d in self._devices.items():
-                        if d.ip == dev_obj.ip and d.port == dev_obj.port:
-                            existing_id = d_id
-                            break
+                    existing_id = ip_index.get((dev_obj.ip, dev_obj.port))
 
                 if existing_id:
                     dev_obj.device_id = existing_id
@@ -839,13 +855,18 @@ class DeviceManager:
                     dev_obj.channels = self._deduplicate_channels(dev_obj.channels)
                     self.add_device(dev_obj)
 
+                ip_index[(dev_obj.ip, dev_obj.port)] = dev_obj.device_id
                 imported_count += 1
+                if progress_cb is not None:
+                    progress_cb(imported_count, total)
 
-            self.save_devices()
+            self._save_pending = True
             return True, tr("devmgr.import_success", count=imported_count), imported_count
         except Exception as e:
             logger.error(f"导入设备配置异常: {e}")
             return False, tr("devmgr.import_fail", err=str(e)), 0
+        finally:
+            self._end_batch()
 
     def load_devices(self):
         """Load devices from JSON config file."""
@@ -872,6 +893,15 @@ class DeviceManager:
             elif not isinstance(data, list):
                 data = []
 
+            _needs_migration = any(
+                isinstance(i, dict) and i.get("password") and
+                not str(i["password"]).startswith("enc:v2:") for i in data)
+            # parallel-decrypt legacy v1 passwords (PBKDF2 per value)
+            _pw = credential_store.decrypt_many(
+                [i.get("password") or "" if isinstance(i, dict) else "" for i in data])
+            for _item, _plain in zip(data, _pw):
+                if isinstance(_item, dict) and credential_store.is_encrypted(_item.get("password")):
+                    _item["password"] = _plain
             for item in data:
                 norm = self._normalize_device_dict(item)
                 dev = DeviceInfo(
@@ -894,7 +924,7 @@ class DeviceManager:
                 self._devices[dev.device_id] = dev
 
             logger.info(f"成功加载 {len(self._devices)} 个设备配置")
-            if any(isinstance(i, dict) and i.get("password") and not credential_store.is_encrypted(i["password"]) for i in data):
+            if _needs_migration:
                 logger.info("检测到旧明文凭据，自动迁移为加密存储")
                 self.save_devices()
         except Exception as e:

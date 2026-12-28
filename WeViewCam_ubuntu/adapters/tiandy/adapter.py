@@ -34,11 +34,21 @@ _PTZ_MAP = {
 class TiandyAdapter(BaseDeviceAdapter):
     def __init__(self, device_info: DeviceInfo):
         super().__init__(device_info)
-        self.driver = TiandyNativeDriver()
+        self._driver = None  # lazy: SDK loads on first use
         self._logon_id = -1
         self._channel_hint = 0
         self._handles: Dict[int, int] = {}
         self._next_session = 1
+
+    @property
+    def driver(self):
+        if self._driver is None:
+            self._driver = TiandyNativeDriver()
+        return self._driver
+
+    @driver.setter
+    def driver(self, value):
+        self._driver = value
 
     def _new_session(self, native):
         s = self._next_session; self._next_session += 1
@@ -66,7 +76,7 @@ class TiandyAdapter(BaseDeviceAdapter):
     def logout(self):
         for s in list(self._handles):
             self.stop_real_play(s)
-        ok = self.driver.logout(self._logon_id)
+        ok = self.driver.logout(self._logon_id) if self._driver is not None else True
         self._logon_id = -1
         self._is_logged_in = False
         return ok

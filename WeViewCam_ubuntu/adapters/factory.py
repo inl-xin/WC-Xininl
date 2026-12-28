@@ -1,37 +1,31 @@
 # -*- coding: utf-8 -*-
-"""
-Adapter Factory.
-Creates vendor-specific device adapters according to device protocol configuration.
-"""
-
+"""Adapter Factory (lazy imports: vendor SDK modules load only when a
+device of that brand is actually used, keeping startup/import light)."""
 from core.base_adapter import BaseDeviceAdapter, DeviceInfo, ProtocolType
-from adapters.hikvision.adapter import HikvisionAdapter
-from adapters.dahua.adapter import DahuaAdapter
-from adapters.onvif.adapter import OnvifAdapter
-from adapters.gb28181.adapter import GB28181Adapter
-from adapters.uniview.adapter import UniviewAdapter
-from adapters.tiandy.adapter import TiandyAdapter
 from core.logger import get_logger
 
 logger = get_logger("AdapterFactory")
 
 
 def create_device_adapter(device_info: DeviceInfo) -> BaseDeviceAdapter:
-    """Instantiate and return the appropriate adapter for a given device."""
     proto = device_info.protocol
-
-    if proto == ProtocolType.HIKVISION or proto == "hikvision":
-        return HikvisionAdapter(device_info)
-    elif proto == ProtocolType.DAHUA or proto == "dahua":
+    p = proto.value if isinstance(proto, ProtocolType) else str(proto)
+    if p == "dahua":
+        from adapters.dahua.adapter import DahuaAdapter
         return DahuaAdapter(device_info)
-    elif proto == ProtocolType.ONVIF or proto == "onvif" or proto == ProtocolType.CUSTOM_RTSP or proto == "custom_rtsp":
+    if p in ("onvif", "custom_rtsp"):
+        from adapters.onvif.adapter import OnvifAdapter
         return OnvifAdapter(device_info)
-    elif proto == ProtocolType.GB28181 or proto == "gb28181":
+    if p == "gb28181":
+        from adapters.gb28181.adapter import GB28181Adapter
         return GB28181Adapter(device_info)
-    elif proto == ProtocolType.UNIVIEW or proto == "uniview":
+    if p == "uniview":
+        from adapters.uniview.adapter import UniviewAdapter
         return UniviewAdapter(device_info)
-    elif proto == ProtocolType.TIANDY or proto == "tiandy":
+    if p == "tiandy":
+        from adapters.tiandy.adapter import TiandyAdapter
         return TiandyAdapter(device_info)
-    else:
+    if p != "hikvision":
         logger.warning(f"未知或未指定协议 '{proto}', 默认使用海康威视适配器")
-        return HikvisionAdapter(device_info)
+    from adapters.hikvision.adapter import HikvisionAdapter
+    return HikvisionAdapter(device_info)

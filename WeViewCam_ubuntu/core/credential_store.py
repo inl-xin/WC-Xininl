@@ -1,18 +1,22 @@
 # -*- coding: utf-8 -*-
 """Machine-bound encryption for device credentials at rest (stdlib only).
 
-Scheme: PBKDF2-HMAC-SHA256 derives a key from a machine identity
-(Windows MachineGuid / /etc/machine-id, fallback MAC+hostname+user)
-or the WC_CREDENTIAL_KEY env override. Each value gets a random salt
-and nonce; the keystream is HMAC-SHA256 in counter mode XORed with the
-plaintext, with an HMAC tag for tamper detection (encrypt-then-MAC).
+v2 scheme (current): PBKDF2-HMAC-SHA256 derives ONE master key from the
+machine identity (Windows MachineGuid / /etc/machine-id, fallback
+MAC+hostname+user) or the WC_CREDENTIAL_KEY env override. The master key
+is derived once per process and cached; each value gets a random nonce,
+keystream = HMAC-SHA256(master, nonce||counter) XOR plaintext, plus an
+HMAC tag (encrypt-then-MAC). Stored: ``enc:v2:<base64(nonce16||cipher||tag32)>``
 
-Stored format: ``enc:v1:<base64(salt16 || nonce16 || ciphertext || tag32)>``
-Values without the prefix are legacy plaintext and pass through decrypt
-unchanged, so old config files migrate transparently on next save.
-This protects against casual disclosure of config/devices.json; it is
-not a substitute for OS account security (anyone running as the same
-user on the same machine can decrypt, by design, for unattended login).
+v1 (legacy, decrypt-only): per-value salt + PBKDF2 per value. That cost
+~80-200ms per password, so importing/saving 126 devices re-derived
+thousands of times and froze the UI for minutes. v1 values still decrypt
+and are migrated to v2 on next save. Values without a prefix are legacy
+plaintext and pass through decrypt unchanged.
+
+Protects against casual disclosure of config/devices.json; not a
+substitute for OS account security (same user/machine can decrypt, by
+design, for unattended login).
 """
 import base64
 import getpass
@@ -22,17 +26,28 @@ import os
 import platform
 import secrets
 import socket
+import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
-PREFIX = "enc:v1:"
+PREFIX = "enc:v2:"
+_LEGACY_PREFIX = "enc:v1:"
 _ITERATIONS = 200_000
+_MASTER_SALT = b"WC-Xininl credential master v2"
 _SENSITIVE_KEYS = {"password", "passwd", "pwd", "gb_password", "secret", "token", "api_key"}
+
+_identity_cache = None
+_master_cache = {}  # identity -> key
+_lock = threading.Lock()
 
 
 def _machine_identity() -> str:
+    global _identity_cache
     env = os.environ.get("WC_CREDENTIAL_KEY")
     if env:
         return env
+    if _identity_cache is not None:
+        return _identity_cache
     ident = ""
     if platform.system() == "Windows":
         try:
@@ -57,10 +72,26 @@ def _machine_identity() -> str:
         user = getpass.getuser()
     except Exception:
         user = ""
-    return f"WC-Xininl|{ident}|{socket.gethostname()}|{user}"
+    _identity_cache = f"WC-Xininl|{ident}|{socket.gethostname()}|{user}"
+    return _identity_cache
 
 
-def _derive(salt: bytes) -> bytes:
+def _master_key() -> bytes:
+    """PBKDF2 once per process (cached), not once per credential."""
+    ident = _machine_identity()
+    key = _master_cache.get(ident)
+    if key is None:
+        with _lock:
+            key = _master_cache.get(ident)
+            if key is None:
+                key = hashlib.pbkdf2_hmac("sha256", ident.encode("utf-8"),
+                                          _MASTER_SALT, _ITERATIONS, dklen=32)
+                _master_cache.clear()
+                _master_cache[ident] = key
+    return key
+
+
+def _derive_legacy(salt: bytes) -> bytes:
     return hashlib.pbkdf2_hmac("sha256", _machine_identity().encode("utf-8"),
                                salt, _ITERATIONS, dklen=32)
 
@@ -75,35 +106,70 @@ def _keystream(key: bytes, nonce: bytes, length: int) -> bytes:
 
 
 def is_encrypted(value) -> bool:
-    return isinstance(value, str) and value.startswith(PREFIX)
+    return isinstance(value, str) and value.startswith(("enc:v1:", PREFIX))
+
+
+def is_legacy_encrypted(value) -> bool:
+    return isinstance(value, str) and value.startswith(_LEGACY_PREFIX)
 
 
 def encrypt(value: str) -> str:
-    if not value or is_encrypted(value):
+    if not value or (isinstance(value, str) and value.startswith(PREFIX)):
         return value or ""
-    salt, nonce = secrets.token_bytes(16), secrets.token_bytes(16)
-    key = _derive(salt)
+    # legacy v1 / plaintext input is (re)encrypted as v2
+    if is_legacy_encrypted(value):
+        value = decrypt(value)
+    key = _master_key()
+    nonce = secrets.token_bytes(16)
     plain = value.encode("utf-8")
     cipher = bytes(a ^ b for a, b in zip(plain, _keystream(key, nonce, len(plain))))
     tag = hmac.new(key, b"tag" + nonce + cipher, hashlib.sha256).digest()
-    return PREFIX + base64.b64encode(salt + nonce + cipher + tag).decode("ascii")
+    return PREFIX + base64.b64encode(nonce + cipher + tag).decode("ascii")
 
 
 def decrypt(value: str) -> str:
-    """Decrypt an enc:v1 value; legacy plaintext passes through unchanged.
+    """Decrypt enc:v2/enc:v1; legacy plaintext passes through unchanged.
     Raises ValueError on tampered/corrupt ciphertext."""
     if not value or not is_encrypted(value):
         return value or ""
-    raw = base64.b64decode(value[len(PREFIX):])
-    if len(raw) < 64:
-        raise ValueError("ciphertext too short")
-    salt, nonce, cipher, tag = raw[:16], raw[16:32], raw[32:-32], raw[-32:]
-    key = _derive(salt)
+    if value.startswith(PREFIX):
+        raw = base64.b64decode(value[len(PREFIX):])
+        if len(raw) < 48:
+            raise ValueError("ciphertext too short")
+        nonce, cipher, tag = raw[:16], raw[16:-32], raw[-32:]
+        key = _master_key()
+    else:  # enc:v1 legacy: salt16 || nonce16 || cipher || tag32
+        raw = base64.b64decode(value[len(_LEGACY_PREFIX):])
+        if len(raw) < 64:
+            raise ValueError("ciphertext too short")
+        salt, nonce, cipher, tag = raw[:16], raw[16:32], raw[32:-32], raw[-32:]
+        key = _derive_legacy(salt)
     expected = hmac.new(key, b"tag" + nonce + cipher, hashlib.sha256).digest()
     if not hmac.compare_digest(tag, expected):
         raise ValueError("credential integrity check failed (wrong machine or tampered)")
     plain = bytes(a ^ b for a, b in zip(cipher, _keystream(key, nonce, len(cipher))))
     return plain.decode("utf-8")
+
+
+def decrypt_many(values):
+    """Decrypt a list in parallel (legacy v1 PBKDF2 releases the GIL).
+    Failures become "" (same policy as device load)."""
+    values = list(values)
+    if len(values) < 8 or not any(is_legacy_encrypted(v) for v in values):
+        out = []
+        for v in values:
+            try:
+                out.append(decrypt(v))
+            except Exception:
+                out.append("")
+        return out
+    def _one(v):
+        try:
+            return decrypt(v)
+        except Exception:
+            return ""
+    with ThreadPoolExecutor(max_workers=min(8, (os.cpu_count() or 4))) as ex:
+        return list(ex.map(_one, values))
 
 
 def encrypt_sensitive(obj):

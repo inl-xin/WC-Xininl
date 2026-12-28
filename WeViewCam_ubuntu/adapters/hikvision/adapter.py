@@ -25,10 +25,20 @@ class HikvisionAdapter(BaseDeviceAdapter):
 
     def __init__(self, device_info: DeviceInfo):
         super().__init__(device_info)
-        self.driver = HikvisionNativeDriver()
+        self._driver = None  # lazy: SDK loads on first use
         self._user_id = -1
         self._device_raw_info = None
         self._rtsp_handles = {}
+
+    @property
+    def driver(self):
+        if self._driver is None:
+            self._driver = HikvisionNativeDriver()
+        return self._driver
+
+    @driver.setter
+    def driver(self, value):
+        self._driver = value
 
     def login(self) -> bool:
         if self._is_logged_in and self._user_id >= 0:

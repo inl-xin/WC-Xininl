@@ -244,6 +244,37 @@ class RefreshWorker(QThread):
             self.finished_signal.emit({})
 
 
+class ImportWorker(QThread):
+    """Parse + import + save off the UI thread (126 devices / 3356
+    channels must not freeze the window)."""
+    progress_signal = pyqtSignal(int, int)
+    finished_signal = pyqtSignal(bool, str, int)
+
+    def __init__(self, device_manager, kind, payload, overwrite):
+        super().__init__()
+        self.device_manager = device_manager
+        self.kind = kind  # "file" | "text"
+        self.payload = payload
+        self.overwrite = overwrite
+        self._cancelled = False
+
+    def cancel(self):
+        self._cancelled = True
+
+    def run(self):
+        try:
+            kw = dict(overwrite=self.overwrite,
+                      progress_cb=lambda d, t: self.progress_signal.emit(d, t),
+                      cancel_cb=lambda: self._cancelled)
+            if self.kind == "file":
+                ok, msg, count = self.device_manager.import_devices(self.payload, **kw)
+            else:
+                ok, msg, count = self.device_manager.import_devices_from_text(self.payload, **kw)
+        except Exception as e:
+            ok, msg, count = False, str(e), 0
+        self.finished_signal.emit(ok, msg, count)
+
+
 class DeviceTreeWidget(QWidget):
     """Sidebar tree view of surveillance devices and camera channels."""
 
@@ -365,6 +396,8 @@ class DeviceTreeWidget(QWidget):
     def _filter_tree(self, text: str):
         """Live-filter devices/channels by name or IP (search pill)."""
         kw = (text or "").strip().lower()
+        if kw:
+            self._ensure_all_channels_populated()
         for i in range(self.tree.topLevelItemCount()):
             dev_item = self.tree.topLevelItem(i)
             dev_match = kw in dev_item.text(0).lower()
@@ -452,6 +485,13 @@ class DeviceTreeWidget(QWidget):
         if expanded_device_id:
             expanded_ids.add(expanded_device_id)
 
+        self.tree.setUpdatesEnabled(False)
+        try:
+            self._refresh_devices_inner(expanded_ids)
+        finally:
+            self.tree.setUpdatesEnabled(True)
+
+    def _refresh_devices_inner(self, expanded_ids):
         self.tree.clear()
         devices = self.device_manager.list_devices()
 
@@ -479,54 +519,86 @@ class DeviceTreeWidget(QWidget):
             # 默认全部折叠，仅在明确指定或保持状态时展开
             dev_item.setExpanded(dev.device_id in expanded_ids)
 
-            # Channels
-            channels = dev.channels
-            if not channels and dev.is_connected:
-                # If connected but no channels cached, try query
-                adapter = self.device_manager.get_adapter(dev.device_id)
-                if adapter:
-                    channels = adapter.get_channels()
-                    dev.channels = channels
-
-            if channels:
-                visible_chs = [ch for ch in channels if getattr(ch, "is_enabled", True)]
-                if not visible_chs:
-                    visible_chs = channels
-                logger.info(
-                    f"[DeviceTree] 渲染设备 [{dev.name}] (ID:{dev.device_id}): "
-                    f"总通道数={len(channels)}, 过滤后可见通道数={len(visible_chs)}"
-                )
-
-                for ch in visible_chs:
-                    ch_item = QTreeWidgetItem(dev_item)
-                    if ch.is_online:
-                        ch_item.setIcon(0, icon_online())
-                        st_suffix = ""
-                        ch_item.setForeground(0, QBrush(QColor("#E3E3E3")))
-                    else:
-                        ch_item.setIcon(0, icon_offline())
-                        st_suffix = tr("playback.ch_offline_suffix")
-                        ch_item.setForeground(0, QBrush(QColor("#9AA0A6")))
-
-                    ch_item.setText(0, f"{ch.name} (CH{ch.channel_no}){st_suffix}")
-                    ch_item.setData(0, Qt.UserRole, {
-                        "type": "channel",
-                        "device_id": dev.device_id,
-                        "channel_no": ch.channel_no,
-                        "channel_name": ch.name,
-                        "is_online": ch.is_online
-                    })
+            # Channels: lazy — placeholder only; real channel items are
+            # built when the device node is first expanded (3356 items
+            # up front froze low-end machines).
+            if dev.device_id in expanded_ids:
+                self._populate_channels(dev_item, dev)
             else:
-                empty_item = QTreeWidgetItem(dev_item)
-                empty_item.setIcon(0, icon_disconnected())
-                empty_item.setText(0, tr("devtree.double_click_hint"))
-                empty_item.setForeground(0, QBrush(QColor("#9AA0A6")))
-                empty_item.setData(0, Qt.UserRole, {"type": "hint", "device_id": dev.device_id})
+                placeholder = QTreeWidgetItem(dev_item)
+                placeholder.setFlags(Qt.NoItemFlags)
+                placeholder.setText(0, "…")
+                placeholder.setData(0, Qt.UserRole,
+                                    {"type": "lazy", "device_id": dev.device_id})
+
+    def _populate_channels(self, dev_item, dev):
+        """Build channel child items for one device (lazy, on expand)."""
+        dev_item.takeChildren()
+        channels = dev.channels
+        if not channels and dev.is_connected:
+            adapter = self.device_manager.get_adapter(dev.device_id)
+            if adapter:
+                channels = adapter.get_channels()
+                dev.channels = channels
+        if channels:
+            visible_chs = [ch for ch in channels if getattr(ch, "is_enabled", True)] or channels
+            brush_on = QBrush(QColor("#E3E3E3"))
+            brush_off = QBrush(QColor("#9AA0A6"))
+            icon_on, icon_off = icon_online(), icon_offline()
+            for ch in visible_chs:
+                ch_item = QTreeWidgetItem(dev_item)
+                if ch.is_online:
+                    ch_item.setIcon(0, icon_on)
+                    st_suffix = ""
+                    ch_item.setForeground(0, brush_on)
+                else:
+                    ch_item.setIcon(0, icon_off)
+                    st_suffix = tr("playback.ch_offline_suffix")
+                    ch_item.setForeground(0, brush_off)
+                ch_item.setText(0, f"{ch.name} (CH{ch.channel_no}){st_suffix}")
+                ch_item.setData(0, Qt.UserRole, {
+                    "type": "channel",
+                    "device_id": dev.device_id,
+                    "channel_no": ch.channel_no,
+                    "channel_name": ch.name,
+                    "is_online": ch.is_online
+                })
+        else:
+            empty_item = QTreeWidgetItem(dev_item)
+            empty_item.setIcon(0, icon_disconnected())
+            empty_item.setText(0, tr("devtree.double_click_hint"))
+            empty_item.setForeground(0, QBrush(QColor("#9AA0A6")))
+            empty_item.setData(0, Qt.UserRole, {"type": "hint", "device_id": dev.device_id})
+
+    def _is_lazy(self, dev_item) -> bool:
+        if dev_item.childCount() != 1:
+            return False
+        data = dev_item.child(0).data(0, Qt.UserRole)
+        return bool(data and data.get("type") == "lazy")
+
+    def _ensure_all_channels_populated(self):
+        self.tree.setUpdatesEnabled(False)
+        try:
+            for i in range(self.tree.topLevelItemCount()):
+                item = self.tree.topLevelItem(i)
+                if self._is_lazy(item):
+                    dev = self.device_manager.get_device(
+                        item.data(0, Qt.UserRole).get("device_id"))
+                    if dev:
+                        self._populate_channels(item, dev)
+        finally:
+            self.tree.setUpdatesEnabled(True)
 
     def _on_item_expanded(self, item: QTreeWidgetItem):
         data = item.data(0, Qt.UserRole)
-        if data and data.get("type") == "device":
-            logger.info(f"[DeviceTree] 设备节点展开: {item.text(0)}, 包含子节点数: {item.childCount()}")
+        if data and data.get("type") == "device" and self._is_lazy(item):
+            dev = self.device_manager.get_device(data.get("device_id"))
+            if dev:
+                self.tree.setUpdatesEnabled(False)
+                try:
+                    self._populate_channels(item, dev)
+                finally:
+                    self.tree.setUpdatesEnabled(True)
 
     def _on_item_double_clicked(self, item: QTreeWidgetItem, column: int):
         data = item.data(0, Qt.UserRole)
@@ -857,12 +929,7 @@ class DeviceTreeWidget(QWidget):
         if is_overwrite is None:
             return
 
-        success, message, count = self.device_manager.import_devices(file_path, overwrite=is_overwrite)
-        if success:
-            self.refresh_devices()
-            msg_box_exec(self, QMessageBox.Information, tr("devtree.import_done_title"), tr("devtree.import_done_msg", message=message))
-        else:
-            msg_box_exec(self, QMessageBox.Warning, tr("devtree.import_warn_title"), message)
+        self._run_import_async("file", file_path, is_overwrite)
 
     def on_paste_import_clicked(self):
         """Import configuration directly from clipboard."""
@@ -884,12 +951,39 @@ class DeviceTreeWidget(QWidget):
         if is_overwrite is None:
             return
 
-        success, message, count = self.device_manager.import_devices_from_text(text, overwrite=is_overwrite)
-        if success:
+        self._run_import_async("text", text, is_overwrite)
+
+    def _run_import_async(self, kind, payload, overwrite):
+        from PyQt5.QtWidgets import QProgressDialog
+        worker = ImportWorker(self.device_manager, kind, payload, overwrite)
+        self._import_worker = worker
+        dlg = QProgressDialog(tr("devtree.importing", done=0, total=0),
+                              tr("common.cancel"), 0, 0, self)
+        dlg.setWindowTitle(tr("devtree.import_done_title"))
+        dlg.setWindowModality(Qt.WindowModal)
+        dlg.setMinimumDuration(0)
+        dlg.setAutoClose(False)
+        dlg.setAutoReset(False)
+        dlg.canceled.connect(worker.cancel)
+
+        def _on_progress(done, total):
+            dlg.setMaximum(max(total, 1))
+            dlg.setValue(done)
+            dlg.setLabelText(tr("devtree.importing", done=done, total=total))
+
+        def _on_finished(success, message, count):
+            dlg.close()
             self.refresh_devices()
-            msg_box_exec(self, QMessageBox.Information, tr("devtree.import_done_title"), tr("devtree.import_done_msg", message=message))
-        else:
-            msg_box_exec(self, QMessageBox.Warning, tr("devtree.import_warn_title"), message)
+            if success:
+                msg_box_exec(self, QMessageBox.Information, tr("devtree.import_done_title"),
+                             tr("devtree.import_done_msg", message=message))
+            else:
+                msg_box_exec(self, QMessageBox.Warning, tr("devtree.import_warn_title"), message)
+
+        worker.progress_signal.connect(_on_progress)
+        worker.finished_signal.connect(_on_finished)
+        worker.start()
+        dlg.exec_()
 
     def retranslate_ui(self):
         """Update device tree header, tooltips, and tree items on live language switch."""

@@ -40,12 +40,22 @@ _PTZ_MAP = {
 class UniviewAdapter(BaseDeviceAdapter):
     def __init__(self, device_info: DeviceInfo):
         super().__init__(device_info)
-        self.driver = UniviewNativeDriver()
+        self._driver = None  # lazy: SDK loads on first use
         self._user_handle = 0
         self._channel_hint = 0
         self._play_handles: Dict[int, int] = {}       # session id -> native handle
         self._playback_ranges: Dict[int, tuple] = {}  # session id -> (begin, end) epoch
         self._next_session = 1
+
+    @property
+    def driver(self):
+        if self._driver is None:
+            self._driver = UniviewNativeDriver()
+        return self._driver
+
+    @driver.setter
+    def driver(self, value):
+        self._driver = value
 
     def _new_session(self, native_handle: int) -> int:
         session = self._next_session
@@ -75,7 +85,7 @@ class UniviewAdapter(BaseDeviceAdapter):
     def logout(self) -> bool:
         for session in list(self._play_handles):
             self.stop_real_play(session)
-        ok = self.driver.logout(self._user_handle)
+        ok = self.driver.logout(self._user_handle) if self._driver is not None else True
         self._user_handle = 0
         self._is_logged_in = False
         return ok
