@@ -43,7 +43,7 @@ WeViewCam/
 │   ├── adapters/               # Hikvision, Dahua & ONVIF/RTSP adapters
 │   ├── core/                   # Device management, base adapter & player controller
 │   ├── ui/                     # Multi-split live view, PTZ panel & 24h timeline
-│   ├── sdk/                    # Official Hikvision & Dahua Win64 SDK DLLs
+│   ├── sdk/                    # Vendor SDK DLLs (local only, not in repo -- see Vendor SDKs)
 │   ├── run.bat                 # One-click execution runner
 │   ├── pack.py                 # PyInstaller packaging script
 │   └── README.md               # Detailed Windows documentation
@@ -51,7 +51,7 @@ WeViewCam/
 │   ├── adapters/               # Hikvision, Dahua & ONVIF/RTSP adapters
 │   ├── core/                   # Device management, base adapter & player controller
 │   ├── ui/                     # TreeWidget-based high stability UI & timeline
-│   ├── sdk/                    # Official Hikvision & Dahua Linux64 SDK SOs
+│   ├── sdk/                    # Vendor SDK SOs (local only, not in repo -- see Vendor SDKs)
 │   ├── run.sh                  # One-click execution runner (isolated LD_LIBRARY_PATH)
 │   ├── package.sh              # Release tarball packager
 │   └── README.md               # Detailed Ubuntu documentation
