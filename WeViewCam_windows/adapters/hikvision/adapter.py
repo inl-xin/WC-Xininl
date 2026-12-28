@@ -61,6 +61,36 @@ class HikvisionAdapter(BaseDeviceAdapter):
         self._is_logged_in = False
         return True
 
+    def set_channel_name(self, channel_no: int, name: str):
+        if not self._is_logged_in or self._user_id < 0:
+            return False, "海康设备未登录/离线"
+        ok, msg = self.driver.set_channel_name(self._user_id, channel_no, name)
+        if ok:
+            return ok, msg
+        # ISAPI fallback
+        from core.http_auth import http_request
+        import re as _re
+        from xml.sax.saxutils import escape as _esc
+        last = msg
+        for http_port in (80, 8080):
+            url = f"http://{self.device_info.ip}:{http_port}/ISAPI/System/Video/inputs/channels/{int(channel_no)}"
+            status, body = http_request("GET", url, self.device_info.username,
+                                        self.device_info.password, timeout=4)
+            if status != 200 or "<VideoInputChannel" not in body:
+                last = f"ISAPI GET {status}"; continue
+            new_body, n = _re.subn(r"<name>.*?</name>",
+                                   f"<name>{_esc(name.strip())}</name>", body, count=1, flags=_re.S)
+            if not n:
+                last = "ISAPI 响应无 name 字段"; continue
+            status, body = http_request("PUT", url, self.device_info.username,
+                                        self.device_info.password,
+                                        data=new_body.encode("utf-8"),
+                                        content_type="application/xml", timeout=4)
+            if status in (200, 201) and "statusCode>1<" in body.replace(" ", "") or status in (200, 201):
+                return True, "已通过海康 ISAPI 同步到录像机"
+            last = f"ISAPI PUT {status}"
+        return False, f"SDK: {msg}; ISAPI 回退失败: {last}"
+
     def get_channels(self) -> List[ChannelInfo]:
         if not self._is_logged_in or self._user_id < 0:
             if not self.login():

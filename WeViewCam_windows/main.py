@@ -100,6 +100,8 @@ def main():
     # Enable X11 multi-thread safety and High DPI settings
     if hasattr(Qt, "AA_X11InitThreads"):
         QApplication.setAttribute(Qt.AA_X11InitThreads, True)
+    if hasattr(Qt, "AA_DisableWindowContextHelpButton"):
+        QApplication.setAttribute(Qt.AA_DisableWindowContextHelpButton, True)
     QApplication.setAttribute(Qt.AA_EnableHighDpiScaling, True)
     QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
 

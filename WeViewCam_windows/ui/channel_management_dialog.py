@@ -4,7 +4,7 @@ Channel Management Modal Dialog for Ubuntu VMS.
 Supports custom channel naming, individual channel enabling/disabling, adding custom channels, and batch operations.
 """
 
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, pyqtSignal
 from PyQt5.QtWidgets import (
     QDialog, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QTreeWidget, QTreeWidgetItem, QHeaderView, QCheckBox, QInputDialog,
@@ -22,6 +22,7 @@ class AddChannelDialog(QDialog):
     def __init__(self, device_id: str, default_channel_no: int, parent=None):
         super().__init__(parent)
         self.device_id = device_id
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.setWindowTitle(tr("chmgr.add_dlg_title"))
         self.setMinimumSize(440, 280)
         self.resize(440, 280)
@@ -70,12 +71,15 @@ class AddChannelDialog(QDialog):
 
 
 class ChannelManagementDialog(QDialog):
+    rename_sync_done = pyqtSignal(bool, str)
     """Modal dialog for managing camera channels of a surveillance device."""
 
     def __init__(self, device_manager: DeviceManager, device_id: str, parent=None):
         super().__init__(parent)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.device_manager = device_manager
         self.device_id = device_id
+        self.rename_sync_done.connect(self._on_rename_sync_done)
         self.dev = self.device_manager.get_device(device_id)
 
         title = tr("chmgr.title", name=self.dev.name if self.dev else device_id)
@@ -262,8 +266,15 @@ class ChannelManagementDialog(QDialog):
             text=old_name
         )
         if ok and new_name.strip():
-            self.device_manager.update_channel_name(self.device_id, channel_no, new_name.strip())
+            self.device_manager.rename_channel_and_sync(
+                self.device_id, channel_no, new_name.strip(),
+                callback=lambda ok_, msg: self.rename_sync_done.emit(ok_, msg))
             self._load_channels()
+
+    def _on_rename_sync_done(self, ok, msg):
+        key = "devtree.rename_sync_ok" if ok else "devtree.rename_sync_fail"
+        msg_box_exec(self, QMessageBox.Information if ok else QMessageBox.Warning,
+                     tr("devtree.rename_ch_title"), tr(key, msg=msg))
 
     def _on_toggle_enabled(self, channel_no: int, enabled: bool):
         self.device_manager.set_channel_enabled(self.device_id, channel_no, enabled)

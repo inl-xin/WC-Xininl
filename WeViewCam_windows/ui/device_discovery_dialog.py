@@ -64,6 +64,7 @@ class DeviceDiscoveryDialog(QDialog):
 
     def __init__(self, device_manager, parent=None):
         super().__init__(parent)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.device_manager = device_manager
         self._devices: List[DiscoveredDevice] = []
         self._scan_worker = None
