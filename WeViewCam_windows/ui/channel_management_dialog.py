@@ -23,7 +23,8 @@ class AddChannelDialog(QDialog):
         super().__init__(parent)
         self.device_id = device_id
         self.setWindowTitle(tr("chmgr.add_dlg_title"))
-        self.setFixedSize(380, 220)
+        self.setMinimumSize(440, 280)
+        self.resize(440, 280)
         self.setModal(True)
         self._init_ui(default_channel_no)
 
@@ -57,7 +58,8 @@ class AddChannelDialog(QDialog):
         btn_box.addWidget(btn_cancel)
 
         btn_ok = QPushButton(tr("chmgr.btn_confirm_add"), self)
-        btn_ok.setStyleSheet("background-color: #A8C7FA; color: #062E6F; font-weight: bold;")
+        btn_ok.setProperty("class", "primaryBtn")
+        btn_ok.setMinimumWidth(120)
         btn_ok.clicked.connect(self.accept)
         btn_box.addWidget(btn_ok)
 
@@ -111,7 +113,7 @@ class ChannelManagementDialog(QDialog):
 
         self.btn_add = QPushButton(tr("chmgr.btn_add"), self)
         apply_icon(self.btn_add, "plus", "#FFFFFF", 14)
-        self.btn_add.setStyleSheet("background-color: #15803D; color: #FFFFFF; border: 1px solid #22C55E; font-weight: 600;")
+        self.btn_add.setProperty("class", "primaryBtn")
         self.btn_add.clicked.connect(self._on_add_channel)
         act_box.addWidget(self.btn_add)
 
@@ -155,12 +157,6 @@ class ChannelManagementDialog(QDialog):
         self.table.header().setSectionResizeMode(3, QHeaderView.ResizeToContents)
         self.table.header().setSectionResizeMode(4, QHeaderView.ResizeToContents)
         self.table.header().setSectionResizeMode(5, QHeaderView.ResizeToContents)
-        self.table.setStyleSheet(
-            "QTreeWidget { background-color: #1E1F20; alternate-background-color: #1E1F20; "
-            "border: 1px solid #444746; border-radius: 8px; } "
-            "QTreeWidget::item { padding: 0px 6px; height: 38px; } "
-            "QHeaderView::section { background-color: #1E1F20; color: #9AA0A6; border: 1px solid #444746; padding: 6px 8px; font-weight: 600; }"
-        )
         # 兼容性代理：提供 rowCount 方法供上层和测试无缝调用
         self.table.rowCount = lambda: self.table.topLevelItemCount()
         layout.addWidget(self.table)
@@ -174,7 +170,7 @@ class ChannelManagementDialog(QDialog):
 
         btn_close = QPushButton(tr("chmgr.btn_done_close"), self)
         btn_close.setProperty("class", "primaryBtn")
-        btn_close.setStyleSheet("background-color: #A8C7FA; color: #062E6F; font-weight: bold; min-width: 100px;")
+        btn_close.setMinimumWidth(120)
         btn_close.clicked.connect(self.accept)
         footer_box.addWidget(btn_close)
 
@@ -240,17 +236,19 @@ class ChannelManagementDialog(QDialog):
             from ui.icons import apply_icon
             btn_rename = QPushButton(tr("chmgr.btn_rename"), op_widget)
             apply_icon(btn_rename, "edit", "#C4C7C5", 13)
-            btn_rename.setFixedHeight(26)
+            btn_rename.setFixedHeight(36)
+            btn_rename.setProperty("class", "compactBtn")
             btn_rename.setMinimumWidth(78)
-            btn_rename.setStyleSheet("font-size: 12px; padding: 2px 10px;")
+            
             btn_rename.clicked.connect(lambda _, c_no=ch.channel_no, old_n=ch.name: self._on_rename_channel(c_no, old_n))
             op_layout.addWidget(btn_rename)
 
             btn_del = QPushButton(tr("chmgr.btn_delete"), op_widget)
             apply_icon(btn_del, "trash", "#F87171", 13)
-            btn_del.setFixedHeight(26)
+            btn_del.setFixedHeight(36)
+            btn_del.setProperty("class", "compactBtn")
             btn_del.setMinimumWidth(70)
-            btn_del.setStyleSheet("font-size: 12px; padding: 2px 10px; color: #F87171;")
+            btn_del.setStyleSheet("color: #F2B8B5;")
             btn_del.clicked.connect(lambda _, c_no=ch.channel_no, c_name=ch.name: self._on_delete_channel(c_no, c_name))
             op_layout.addWidget(btn_del)
 

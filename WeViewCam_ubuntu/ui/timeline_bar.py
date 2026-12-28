@@ -50,7 +50,7 @@ class TimelineBar(QWidget):
         self.bg_color = QColor("#131314")
         self.ruler_bg = QColor("#1E1F20")
         self.tick_color = QColor("#9AA0A6")
-        self.text_color = QColor("#C4C7C5")
+        self.text_color = QColor("#E3E3E3")
         self.record_color = QColor(59, 130, 246, 215)  # Electric Blue with alpha
         self.needle_color = QColor("#E3E3E3")
 
@@ -120,7 +120,7 @@ class TimelineBar(QWidget):
 
             rect = QRectF(x1, ruler_h + 4, seg_w, track_h - 8)
             painter.fillRect(rect, self.record_color)
-            painter.setPen(QPen(QColor("#3fb950"), 1))
+            painter.setPen(QPen(QColor("#A8DAB5"), 1))
             painter.drawRect(rect)
 
         # 3. Draw Time Scale / Ruler
@@ -163,7 +163,7 @@ class TimelineBar(QWidget):
                     painter.setPen(self.text_color)
                     painter.drawText(QRectF(x - 25, 2, 50, 14), Qt.AlignCenter, time_str)
                 else:
-                    painter.setPen(QPen(QColor("#484f58"), 1))
+                    painter.setPen(QPen(QColor("#444746"), 1))
                     painter.drawLine(QPointF(x, ruler_h - 5), QPointF(x, ruler_h))
 
             current_sec += minor_step

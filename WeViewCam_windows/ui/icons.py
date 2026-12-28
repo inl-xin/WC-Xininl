@@ -381,6 +381,7 @@ def ensure_indicator_assets():
     base_dir = os.path.join(tempfile.gettempdir(), "weviewcam_ui_assets")
     chevron_path = os.path.join(base_dir, "chevron_down_v1.png")
     calendar_path = os.path.join(base_dir, "calendar_v1.png")
+    check_path = os.path.join(base_dir, "check_v1.png")
 
     _CHEVRON_12 = [
         "............",
@@ -411,6 +412,24 @@ def ensure_indicator_assets():
         ".###########.",
         ".............",
     ]
+    _CHECK_14 = [
+        "..............",
+        "..............",
+        "...........##.",
+        "..........###.",
+        ".........###..",
+        ".##.....###...",
+        ".###...###....",
+        "..###.###.....",
+        "...#####......",
+        "....###.......",
+        "..............",
+        "..............",
+        "..............",
+        "..............",
+    ]
+    _write_mono_png(check_path, _CHECK_14, rgb=(6, 46, 111))
     _write_mono_png(chevron_path, _CHEVRON_12, rgb=(148, 163, 184))
     _write_mono_png(calendar_path, _CALENDAR_13, rgb=(96, 165, 250))
-    return chevron_path.replace("\\", "/"), calendar_path.replace("\\", "/")
+    return (chevron_path.replace("\\", "/"), calendar_path.replace("\\", "/"),
+            check_path.replace("\\", "/"))

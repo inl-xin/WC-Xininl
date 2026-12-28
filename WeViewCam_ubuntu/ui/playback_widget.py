@@ -47,9 +47,11 @@ class PlaybackWidget(QWidget):
         self._init_timer()
 
     def _init_ui(self):
+        self.setProperty("class", "pageSurface")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(4, 4, 4, 4)
-        main_layout.setSpacing(4)
+        main_layout.setContentsMargins(12, 12, 12, 12)
+        main_layout.setSpacing(12)
 
         # Main horizontal splitter: Left query panel + Right video & timeline
         splitter = QSplitter(Qt.Horizontal, self)
@@ -60,12 +62,12 @@ class PlaybackWidget(QWidget):
         self.left_panel = QFrame(splitter)
         left_panel = self.left_panel
         left_panel.setObjectName("playbackLeftPanel")
-        self.left_panel.setMinimumWidth(260)
-        self.left_panel.setMaximumWidth(320)
-        self.left_panel.setStyleSheet("QFrame#playbackLeftPanel { background-color: #1E1F20; border-right: 1px solid #444746; }")
+        self.left_panel.setMinimumWidth(300)
+        self.left_panel.setMaximumWidth(340)
+        
         left_layout = QVBoxLayout(self.left_panel)
-        left_layout.setContentsMargins(10, 10, 10, 10)
-        left_layout.setSpacing(8)
+        left_layout.setContentsMargins(16, 16, 16, 16)
+        left_layout.setSpacing(10)
 
         self.left_title = QLabel(tr("playback.left_title"), left_panel)
         self.left_title.setStyleSheet("color: #A8C7FA; font-weight: bold; font-size: 14px;")
@@ -100,7 +102,7 @@ class PlaybackWidget(QWidget):
         self.btn_search = QPushButton(tr("playback.btn_search"), left_panel)
         apply_icon(self.btn_search, "search", "#FFFFFF", 14)
         self.btn_search.setProperty("class", "primaryBtn")
-        self.btn_search.setMinimumHeight(30)
+        self.btn_search.setMinimumHeight(40)
         self.btn_search.clicked.connect(self.search_records)
         left_layout.addWidget(self.btn_search)
 
@@ -128,7 +130,7 @@ class PlaybackWidget(QWidget):
         right_panel = QWidget(splitter)
         right_layout = QVBoxLayout(right_panel)
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.setSpacing(4)
+        right_layout.setSpacing(10)
 
         # Video Viewport
         self.video_slot = VideoWidget(slot_id=self.playback_slot_id, parent=right_panel)
@@ -150,8 +152,9 @@ class PlaybackWidget(QWidget):
         self._zoom_buttons = []
         for key, hours in [("playback.zoom_24h", 24.0), ("playback.zoom_12h", 12.0), ("playback.zoom_4h", 4.0), ("playback.zoom_1h", 1.0)]:
             btn = QPushButton(tr(key), right_panel)
-            btn.setFixedSize(62, 24)
-            btn.setStyleSheet("font-size: 11px; padding: 0 4px;")
+            btn.setFixedSize(72, 36)
+            btn.setProperty("class", "splitPill")
+            btn.setCheckable(True)
             btn.clicked.connect(lambda _, h=hours: self.timeline.set_zoom_duration(h))
             self._zoom_buttons.append((btn, key))
             zoom_bar.addWidget(btn)
@@ -171,15 +174,16 @@ class PlaybackWidget(QWidget):
         # Playback Control Bar
         ctrl_bar = QFrame(right_panel)
         ctrl_bar.setObjectName("playbackCtrlBar")
-        ctrl_bar.setStyleSheet("QFrame#playbackCtrlBar { background-color: #1E1F20; border: 1px solid #444746; border-radius: 8px; padding: 4px; }")
+        
         ctrl_layout = QHBoxLayout(ctrl_bar)
-        ctrl_layout.setContentsMargins(8, 4, 8, 4)
-        ctrl_layout.setSpacing(10)
+        ctrl_layout.setContentsMargins(12, 8, 12, 8)
+        ctrl_layout.setSpacing(8)
 
         self.btn_play = QPushButton(tr("playback.btn_play"), ctrl_bar)
         apply_icon(self.btn_play, "play", "#FFFFFF", 14)
-        self.btn_play.setMinimumWidth(76)
-        self.btn_play.setStyleSheet("background-color: #A8C7FA; color: #FFFFFF; border: 1px solid #A8C7FA; font-weight: 600;")
+        self.btn_play.setMinimumWidth(96)
+        self.btn_play.setProperty("class", "primaryBtn")
+        
         self.btn_play.clicked.connect(self._toggle_play_pause)
         ctrl_layout.addWidget(self.btn_play)
 
@@ -215,7 +219,9 @@ class PlaybackWidget(QWidget):
         ctrl_layout.addWidget(self.slider_pos, 1)
 
         self.lbl_speed = QLabel(tr("playback.speed_label", speed="1"), ctrl_bar)
-        self.lbl_speed.setStyleSheet("color: #A8C7FA; font-weight: 600; font-family: 'JetBrains Mono', 'Consolas', monospace;")
+        self.lbl_speed.setMinimumWidth(84)
+        self.lbl_speed.setAlignment(Qt.AlignCenter)
+        self.lbl_speed.setStyleSheet("background-color: transparent; color: #A8C7FA; font-weight: 600; font-family: 'JetBrains Mono', 'Consolas', monospace;")
         ctrl_layout.addWidget(self.lbl_speed)
 
         # Snapshot & download
@@ -386,7 +392,7 @@ class PlaybackWidget(QWidget):
                 self.is_paused = False
                 self.btn_play.setText(tr("playback.btn_pause"))
                 apply_icon(self.btn_play, "pause", "#FFFFFF", 14)
-                self.btn_play.setStyleSheet("background-color: #D97706; color: #FFFFFF; border: 1px solid #F59E0B; font-weight: 600;")
+                self.btn_play.setStyleSheet("background-color: #FDD663; color: #131314; font-weight: 600;")
                 self.video_slot.set_stream_info(ch_name, tr("playback.status_playing", time=target_time.strftime("%H:%M:%S")))
                 self.timeline.set_current_time(target_time)
                 self.play_timer.start()
@@ -414,7 +420,7 @@ class PlaybackWidget(QWidget):
             self.is_paused = False
             self.btn_play.setText(tr("playback.btn_pause"))
             apply_icon(self.btn_play, "pause", "#FFFFFF", 14)
-            self.btn_play.setStyleSheet("background-color: #D97706; color: #FFFFFF; border: 1px solid #F59E0B; font-weight: 600;")
+            self.btn_play.setStyleSheet("background-color: #FDD663; color: #131314; font-weight: 600;")
             self.play_timer.start()
         else:
             # Pause
@@ -422,7 +428,7 @@ class PlaybackWidget(QWidget):
             self.is_paused = True
             self.btn_play.setText(tr("playback.btn_resume"))
             apply_icon(self.btn_play, "play", "#FFFFFF", 14)
-            self.btn_play.setStyleSheet("background-color: #A8C7FA; color: #FFFFFF; border: 1px solid #A8C7FA; font-weight: 600;")
+            
             self.play_timer.stop()
 
     def stop_playback(self):
@@ -432,7 +438,7 @@ class PlaybackWidget(QWidget):
         self.is_paused = False
         self.btn_play.setText(tr("playback.btn_play"))
         apply_icon(self.btn_play, "play", "#FFFFFF", 14)
-        self.btn_play.setStyleSheet("background-color: #A8C7FA; color: #FFFFFF; border: 1px solid #A8C7FA; font-weight: 600;")
+        
         self.play_timer.stop()
         self.slider_pos.setValue(0)
 

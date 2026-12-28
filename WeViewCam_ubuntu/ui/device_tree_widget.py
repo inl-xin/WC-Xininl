@@ -100,59 +100,6 @@ class DeviceExportDialog(QDialog):
 
         self.setWindowTitle(tr("devtree.export_dlg_title"))
         self.resize(540, 480)
-        self.setStyleSheet("""
-            QDialog {
-                background-color: #1E1F20;
-                color: #E3E3E3;
-            }
-            QLabel {
-                color: #E3E3E3;
-            }
-            QListWidget {
-                background-color: #131314;
-                border: 1px solid #444746;
-                border-radius: 6px;
-                padding: 4px;
-                color: #E3E3E3;
-            }
-            QListWidget::item {
-                padding: 8px 6px;
-                border-bottom: 1px solid #282A2C;
-            }
-            QListWidget::item:hover {
-                background-color: #282A2C;
-            }
-            QPushButton {
-                background-color: #282A2C;
-                border: 1px solid #444746;
-                border-radius: 6px;
-                color: #E3E3E3;
-                padding: 6px 12px;
-                font-size: 12px;
-            }
-            QPushButton:hover {
-                background-color: #444746;
-                border-color: #9AA0A6;
-            }
-            QPushButton#btn_primary {
-                background-color: #238636;
-                border-color: #2ea043;
-                color: #ffffff;
-                font-weight: bold;
-            }
-            QPushButton#btn_primary:hover {
-                background-color: #2ea043;
-            }
-            QPushButton#btn_accent {
-                background-color: #A8C7FA;
-                border-color: #A8C7FA;
-                color: #ffffff;
-                font-weight: bold;
-            }
-            QPushButton#btn_accent:hover {
-                background-color: #A8C7FA;
-            }
-        """)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -170,17 +117,17 @@ class DeviceExportDialog(QDialog):
         # Quick actions row
         tools_layout = QHBoxLayout()
         btn_all = QPushButton(tr("devtree.select_all"))
-        btn_all.setFixedHeight(28)
+        btn_all.setFixedHeight(40)
         btn_all.clicked.connect(self._select_all)
         tools_layout.addWidget(btn_all)
 
         btn_none = QPushButton(tr("devtree.select_none"))
-        btn_none.setFixedHeight(28)
+        btn_none.setFixedHeight(40)
         btn_none.clicked.connect(self._select_none)
         tools_layout.addWidget(btn_none)
 
         btn_invert = QPushButton(tr("devtree.select_invert"))
-        btn_invert.setFixedHeight(28)
+        btn_invert.setFixedHeight(40)
         btn_invert.clicked.connect(self._invert_selection)
         tools_layout.addWidget(btn_invert)
 
@@ -219,18 +166,19 @@ class DeviceExportDialog(QDialog):
 
         btn_file = QPushButton(tr("devtree.btn_save_json"))
         btn_file.setObjectName("btn_primary")
-        btn_file.setFixedHeight(34)
+        btn_file.setFixedHeight(44)
+        btn_file.setProperty("class", "primaryBtn")
         btn_file.clicked.connect(self._on_export_file)
         bottom_layout.addWidget(btn_file)
 
         btn_clip = QPushButton(tr("devtree.btn_copy_clip"))
         btn_clip.setObjectName("btn_accent")
-        btn_clip.setFixedHeight(34)
+        btn_clip.setFixedHeight(44)
         btn_clip.clicked.connect(self._on_export_clipboard)
         bottom_layout.addWidget(btn_clip)
 
         btn_cancel = QPushButton(tr("common.cancel"))
-        btn_cancel.setFixedHeight(34)
+        btn_cancel.setFixedHeight(44)
         btn_cancel.clicked.connect(self.reject)
         bottom_layout.addWidget(btn_cancel)
 
@@ -315,6 +263,8 @@ class DeviceTreeWidget(QWidget):
             QTimer.singleShot(1200, self.start_async_refresh)
 
     def _init_ui(self, defer_load: bool = False):
+        self.setProperty("class", "sidePanel")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 14, 12, 12)
         layout.setSpacing(10)
@@ -337,7 +287,7 @@ class DeviceTreeWidget(QWidget):
         self.btn_add = QPushButton("", self)
         apply_icon(self.btn_add, "plus", "#A8C7FA", 15)
         self.btn_add.setProperty("class", "iconBtn")
-        self.btn_add.setFixedSize(32, 32)
+        self.btn_add.setFixedSize(40, 40)
         self.btn_add.setToolTip(tr("devtree.tip_add"))
         self.btn_add.clicked.connect(self.add_device_requested.emit)
         header_layout.addWidget(self.btn_add)
@@ -345,14 +295,14 @@ class DeviceTreeWidget(QWidget):
         self.btn_auto_refresh = QPushButton("", self)
         apply_icon(self.btn_auto_refresh, "clock", "#E3E3E3", 15)
         self.btn_auto_refresh.setProperty("class", "iconBtn")
-        self.btn_auto_refresh.setFixedSize(32, 32)
+        self.btn_auto_refresh.setFixedSize(40, 40)
         self.btn_auto_refresh.clicked.connect(self._show_auto_refresh_menu)
         header_layout.addWidget(self.btn_auto_refresh)
 
         self.btn_export = QPushButton("", self)
         apply_icon(self.btn_export, "upload", "#E3E3E3", 15)
         self.btn_export.setProperty("class", "iconBtn")
-        self.btn_export.setFixedSize(32, 32)
+        self.btn_export.setFixedSize(40, 40)
         self.btn_export.setToolTip(tr("devtree.tip_export"))
         self.btn_export.clicked.connect(self.on_export_clicked)
         header_layout.addWidget(self.btn_export)
@@ -360,7 +310,7 @@ class DeviceTreeWidget(QWidget):
         self.btn_import = QPushButton("", self)
         apply_icon(self.btn_import, "download", "#E3E3E3", 15)
         self.btn_import.setProperty("class", "iconBtn")
-        self.btn_import.setFixedSize(32, 32)
+        self.btn_import.setFixedSize(40, 40)
         self.btn_import.setToolTip(tr("devtree.tip_import"))
         self.btn_import.clicked.connect(self.on_import_clicked)
         header_layout.addWidget(self.btn_import)
@@ -368,7 +318,7 @@ class DeviceTreeWidget(QWidget):
         self.btn_discover = QPushButton("", self)
         apply_icon(self.btn_discover, "search", "#A8C7FA", 15)
         self.btn_discover.setProperty("class", "iconBtn")
-        self.btn_discover.setFixedSize(32, 32)
+        self.btn_discover.setFixedSize(40, 40)
         self.btn_discover.setToolTip(tr("devtree.tip_discover"))
         self.btn_discover.clicked.connect(self._open_discovery_dialog)
         header_layout.addWidget(self.btn_discover)
@@ -376,7 +326,7 @@ class DeviceTreeWidget(QWidget):
         self.btn_refresh = QPushButton("", self)
         apply_icon(self.btn_refresh, "refresh", "#E3E3E3", 15)
         self.btn_refresh.setProperty("class", "iconBtn")
-        self.btn_refresh.setFixedSize(32, 32)
+        self.btn_refresh.setFixedSize(40, 40)
         self.btn_refresh.setToolTip(tr("devtree.tip_refresh"))
         self.btn_refresh.clicked.connect(self.start_async_refresh)
         header_layout.addWidget(self.btn_refresh)
@@ -389,11 +339,6 @@ class DeviceTreeWidget(QWidget):
         self.search_edit.setPlaceholderText(tr("devtree.search_placeholder"))
         self.search_edit.setClearButtonEnabled(True)
         self.search_edit.setFixedHeight(44)
-        self.search_edit.setStyleSheet(
-            "QLineEdit { background-color: #282A2C; color: #E3E3E3; border: 1px solid #282A2C; "
-            "border-radius: 22px; padding: 10px 18px; font-size: 14px; } "
-            "QLineEdit:focus { background-color: #333537; border: 1px solid #A8C7FA; padding: 9px 17px; }")
-        self.search_edit.textChanged.connect(self._filter_tree)
         layout.addWidget(self.search_edit)
 
         # Tree Widget
@@ -555,7 +500,7 @@ class DeviceTreeWidget(QWidget):
                     if ch.is_online:
                         ch_item.setIcon(0, icon_online())
                         st_suffix = ""
-                        ch_item.setForeground(0, QBrush(QColor("#e6edf3")))
+                        ch_item.setForeground(0, QBrush(QColor("#E3E3E3")))
                     else:
                         ch_item.setIcon(0, icon_offline())
                         st_suffix = tr("playback.ch_offline_suffix")
@@ -573,7 +518,7 @@ class DeviceTreeWidget(QWidget):
                 empty_item = QTreeWidgetItem(dev_item)
                 empty_item.setIcon(0, icon_disconnected())
                 empty_item.setText(0, tr("devtree.double_click_hint"))
-                empty_item.setForeground(0, QBrush(QColor("#7d8590")))
+                empty_item.setForeground(0, QBrush(QColor("#9AA0A6")))
                 empty_item.setData(0, Qt.UserRole, {"type": "hint", "device_id": dev.device_id})
 
     def _on_item_expanded(self, item: QTreeWidgetItem):
@@ -608,7 +553,7 @@ class DeviceTreeWidget(QWidget):
         item = self.tree.itemAt(pos)
         if not item:
             menu = QMenu(self)
-            menu.setStyleSheet("QMenu { background-color: #282A2C; border: 1px solid #444746; color: #E3E3E3; }")
+            
             act_add = menu.addAction(tr("devtree.ctx_add"))
             act_add.triggered.connect(self.add_device_requested.emit)
             menu.addSeparator()
@@ -633,7 +578,7 @@ class DeviceTreeWidget(QWidget):
         device_id = data.get("device_id")
 
         menu = QMenu(self)
-        menu.setStyleSheet("QMenu { background-color: #282A2C; border: 1px solid #444746; color: #E3E3E3; }")
+        
 
         if item_type == "device":
             dev = self.device_manager.get_device(device_id)
@@ -869,7 +814,7 @@ class DeviceTreeWidget(QWidget):
         """Handle import devices action."""
         from PyQt5.QtWidgets import QFileDialog, QMenu
         menu = QMenu(self)
-        menu.setStyleSheet("QMenu { background-color: #282A2C; border: 1px solid #444746; color: #E3E3E3; }")
+        
         act_file = menu.addAction(tr("devtree.import_menu_file"))
         act_clip = menu.addAction(tr("devtree.import_menu_clip"))
         act_template = menu.addAction(tr("devtree.import_menu_template"))

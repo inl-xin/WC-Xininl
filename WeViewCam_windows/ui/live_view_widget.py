@@ -49,6 +49,8 @@ class LiveViewWidget(QWidget):
         self._stats_timer.start()
 
     def _init_ui(self):
+        self.setProperty("class", "pageSurface")
+        self.setAttribute(Qt.WA_StyledBackground, True)
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(12, 12, 12, 12)
         main_layout.setSpacing(12)
@@ -57,18 +59,11 @@ class LiveViewWidget(QWidget):
         # 1. Top Control Bar
         top_bar = QFrame(self)
         self.top_bar = top_bar
-        top_bar.setFixedHeight(52)
-        top_bar.setStyleSheet(
-            "QFrame { background-color: #1E1F20; border: none; border-radius: 26px; } "
-            "QPushButton { background-color: #282A2C; color: #C4C7C5; border: none; min-height: 0px; padding: 6px 14px; border-radius: 18px; font-size: 13px; font-weight: 500; } "
-            "QPushButton:hover { background-color: #333537; color: #E3E3E3; } "
-            "QPushButton:checked { background-color: #004A77; color: #C2E7FF; border: none; } "
-            "QComboBox { background-color: #282A2C; color: #E3E3E3; border: none; border-bottom: none; min-height: 0px; padding: 6px 14px; font-size: 13px; border-radius: 18px; } "
-            "QComboBox::drop-down { border: none; background: transparent; width: 24px; }"
-        )
+        top_bar.setObjectName("liveToolBar")
+        top_bar.setFixedHeight(56)
         top_layout = QHBoxLayout(top_bar)
-        top_layout.setContentsMargins(12, 8, 12, 8)
-        top_layout.setSpacing(4)
+        top_layout.setContentsMargins(16, 8, 16, 8)
+        top_layout.setSpacing(8)
 
         def _make_sep() -> QFrame:
             sep = QFrame(top_bar)
@@ -98,8 +93,9 @@ class LiveViewWidget(QWidget):
             btn = QPushButton(str(cnt), top_bar)
             btn.setToolTip(tr("live.split_tooltip", count=cnt))
             btn.setCheckable(True)
-            btn.setFixedSize(36, 36)
-            btn.setStyleSheet("padding: 0px; border-radius: 18px;")
+            btn.setFixedSize(40, 40)
+            btn.setProperty("class", "splitPill")
+            btn.setStyleSheet("padding: 0px;")
             btn.clicked.connect(lambda _chk=False, c=cnt: self.switch_layout(c))
             setattr(self, attr_name, btn)
             self._split_buttons[cnt] = btn
@@ -114,8 +110,8 @@ class LiveViewWidget(QWidget):
         self.lbl_stream.hide()
 
         self.combo_stream = QComboBox(top_bar)
-        self.combo_stream.setMinimumWidth(124)
-        self.combo_stream.setFixedHeight(36)
+        self.combo_stream.setMinimumWidth(132)
+        self.combo_stream.setFixedHeight(40)
         self.combo_stream.addItem(tr("live.stream_main"), 0)
         self.combo_stream.addItem(tr("live.stream_sub"), 1)
         self.combo_stream.currentIndexChanged.connect(self._on_stream_type_changed)
@@ -126,8 +122,8 @@ class LiveViewWidget(QWidget):
         self.lbl_hw.hide()
 
         self.combo_hw_decode = QComboBox(top_bar)
-        self.combo_hw_decode.setMinimumWidth(118)
-        self.combo_hw_decode.setFixedHeight(36)
+        self.combo_hw_decode.setMinimumWidth(126)
+        self.combo_hw_decode.setFixedHeight(40)
         self.combo_hw_decode.addItem(tr("live.hw_auto"), "auto")
         self.combo_hw_decode.addItem("D3D11VA", "d3d11va")
         self.combo_hw_decode.addItem("DXVA2", "dxva2")
@@ -142,32 +138,36 @@ class LiveViewWidget(QWidget):
         # Action shortcuts (uniform height & crisp vector icons)
         self.btn_snap = QPushButton(tr("live.btn_snap"), top_bar)
         apply_icon(self.btn_snap, "camera", "#C4C7C5", 14)
-        self.btn_snap.setFixedHeight(36)
+        self.btn_snap.setFixedHeight(40)
+        self.btn_snap.setProperty("class", "compactBtn")
         self.btn_snap.clicked.connect(self._on_snapshot_clicked)
         top_layout.addWidget(self.btn_snap)
 
         self.btn_record = QPushButton(tr("live.btn_record"), top_bar)
         apply_icon(self.btn_record, "disc", "#F87171", 14)
-        self.btn_record.setFixedHeight(36)
+        self.btn_record.setFixedHeight(40)
+        self.btn_record.setProperty("class", "compactBtn")
         self.btn_record.clicked.connect(self._on_record_clicked)
         top_layout.addWidget(self.btn_record)
 
         self.btn_stop_all = QPushButton(tr("live.btn_stop_all"), top_bar)
         apply_icon(self.btn_stop_all, "square", "#F87171", 13)
         self.btn_stop_all.setProperty("class", "dangerBtn")
-        self.btn_stop_all.setFixedHeight(36)
+        self.btn_stop_all.setFixedHeight(40)
         self.btn_stop_all.clicked.connect(self.stop_all_slots)
         top_layout.addWidget(self.btn_stop_all)
 
         self.btn_fullscreen = QPushButton(tr("live.btn_fullscreen"), top_bar)
         apply_icon(self.btn_fullscreen, "maximize", "#C4C7C5", 14)
-        self.btn_fullscreen.setFixedHeight(36)
+        self.btn_fullscreen.setFixedHeight(40)
+        self.btn_fullscreen.setProperty("class", "compactBtn")
         self.btn_fullscreen.clicked.connect(self.toggle_fullscreen)
         top_layout.addWidget(self.btn_fullscreen)
 
         self.btn_ptz_toggle = QPushButton(tr("live.btn_ptz"), top_bar)
         apply_icon(self.btn_ptz_toggle, "crosshair", "#A8C7FA", 14)
-        self.btn_ptz_toggle.setFixedHeight(36)
+        self.btn_ptz_toggle.setFixedHeight(40)
+        self.btn_ptz_toggle.setProperty("class", "compactBtn")
         self.btn_ptz_toggle.setCheckable(True)
         self.btn_ptz_toggle.setChecked(False)
         self.btn_ptz_toggle.toggled.connect(self._toggle_ptz_panel)
@@ -182,7 +182,7 @@ class LiveViewWidget(QWidget):
         self.grid_container = QWidget(content_splitter)
         self.grid_layout = QGridLayout(self.grid_container)
         self.grid_layout.setContentsMargins(0, 0, 0, 0)
-        self.grid_layout.setSpacing(2)
+        self.grid_layout.setSpacing(8)
 
         # Initially create only the visible 4 slots for instant startup; extra slots are created lazily on split switch
         self._ensure_slots(self.current_layout_count)
@@ -204,9 +204,11 @@ class LiveViewWidget(QWidget):
 
     def _create_ptz_panel(self, parent) -> QWidget:
         panel = QWidget(parent)
-        panel.setMaximumWidth(280)
-        panel.setMinimumWidth(210)
-        panel.setStyleSheet("background-color: #1E1F20; border-left: 1px solid #444746;")
+        panel.setMaximumWidth(300)
+        panel.setMinimumWidth(240)
+        panel.setProperty("class", "sidePanel")
+        panel.setAttribute(Qt.WA_StyledBackground, True)
+        
         p_layout = QVBoxLayout(panel)
         p_layout.setContentsMargins(12, 12, 12, 12)
         p_layout.setSpacing(12)
@@ -303,7 +305,7 @@ class LiveViewWidget(QWidget):
     def _create_ptz_btn(self, text: str, command: PTZCommand) -> QPushButton:
         btn = QPushButton(text)
         btn.setProperty("class", "ptzBtn")
-        btn.setStyleSheet("QPushButton { font-weight: bold; min-height: 28px; }")
+        
 
         # Press to start moving, release to stop moving
         btn.pressed.connect(lambda: self._send_ptz_command(command, stop=False))

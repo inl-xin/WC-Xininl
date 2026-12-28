@@ -35,8 +35,8 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._platform_name = "Windows x64" if sys.platform.startswith("win") else "Linux x86_64"
         self.setWindowTitle(tr("main.window_title", version=__version__, platform=self._platform_name))
-        self.resize(1280, 800)
-        self.setMinimumSize(960, 600)
+        self.resize(1440, 860)
+        self.setMinimumSize(1100, 680)
 
         # Set Window Icon
         search_dirs = []
@@ -148,19 +148,8 @@ class MainWindow(QMainWindow):
         idx_mode = self.combo_lang.findData(cur_mode)
         if idx_mode >= 0:
             self.combo_lang.setCurrentIndex(idx_mode)
-        self.combo_lang.setStyleSheet("""
-            QComboBox {
-                background-color: #1E1F20;
-                color: #E3E3E3;
-                border: 1px solid #1E1F20;
-                border-radius: 18px;
-                padding: 6px 14px;
-                font-size: 12px;
-                min-width: 118px;
-            }
-            QComboBox:hover { background-color: #282A2C; border-color: #282A2C; }
-            QComboBox::drop-down { border: none; width: 18px; }
-        """)
+        self.combo_lang.setMinimumWidth(150)
+        self.combo_lang.setMinimumHeight(40)
         self.combo_lang.currentIndexChanged.connect(self._on_language_combo_changed)
         top_layout.addWidget(self.combo_lang)
 
@@ -168,7 +157,7 @@ class MainWindow(QMainWindow):
 
         # Clock
         self.lbl_clock = QLabel("", top_bar)
-        self.lbl_clock.setStyleSheet("color: #9AA0A6; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace;")
+        self.lbl_clock.setStyleSheet("background-color: transparent; color: #9AA0A6; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace;")
         top_layout.addWidget(self.lbl_clock)
 
         root_layout.addWidget(top_bar)
@@ -186,7 +175,7 @@ class MainWindow(QMainWindow):
 
         # Left Tree (defer rendering until after window is shown)
         self.device_tree = DeviceTreeWidget(self.device_manager, live_splitter, defer_load=True)
-        self.device_tree.setMinimumWidth(264)
+        self.device_tree.setMinimumWidth(288)
         self.device_tree.setMaximumWidth(360)
         self.device_tree.channel_double_clicked.connect(self._on_channel_double_clicked)
         self.device_tree.device_double_clicked.connect(self._on_device_double_clicked)
@@ -220,10 +209,10 @@ class MainWindow(QMainWindow):
 
         self.lbl_sys_perf = QLabel(tr("main.sys_perf_init"), self.status_bar)
         self.lbl_sys_perf.setStyleSheet(
-            "color: #9AA0A6; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 0 8px;"
+            "background-color: transparent; color: #9AA0A6; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 0 8px;"
         )
         self.lbl_brand = QLabel("WC-Xininl", self.status_bar)
-        self.lbl_brand.setStyleSheet("color: #A8C7FA; font-weight: 600; padding: 0 10px;")
+        self.lbl_brand.setStyleSheet("background-color: transparent; color: #A8C7FA; font-weight: 600; padding: 0 10px;")
         self.status_bar.addPermanentWidget(self.lbl_brand)
         self.status_bar.addPermanentWidget(self.lbl_sys_perf)
 
@@ -269,7 +258,7 @@ class MainWindow(QMainWindow):
             high_load = metrics.cpu_percent >= 85.0 or (metrics.gpu_decode_percent or 0.0) >= 90.0
             color = "#F59E0B" if high_load else "#9AA0A6"
             self.lbl_sys_perf.setStyleSheet(
-                f"color: {color}; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 0 8px;"
+                f"background-color: transparent; color: {color}; font-size: 12px; font-family: 'JetBrains Mono', 'Consolas', monospace; padding: 0 8px;"
             )
 
     def switch_view(self, index: int):
@@ -357,17 +346,17 @@ class MainWindow(QMainWindow):
         )
         self._exit_fs_btn.setStyleSheet("""
             QPushButton {
-                background-color: rgba(15, 23, 42, 210);
+                background-color: #282A2C;
                 color: #E3E3E3;
-                border: 1px solid #9AA0A6;
+                border: none; border-radius: 20px; padding: 8px 18px;
                 border-radius: 6px;
                 padding: 6px 14px;
                 font-size: 12px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: rgba(220, 38, 38, 230);
-                border-color: #f87171;
+                background-color: #8C1D18;
+                color: #F9DEDC;
             }
         """)
         self._exit_fs_btn.adjustSize()

@@ -19,7 +19,7 @@ from PyQt5.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
-    QHeaderView,
+    QHeaderView, QSizePolicy, QScrollArea, QFrame,
     QLabel,
     QLineEdit,
     QMessageBox,
@@ -68,12 +68,15 @@ class DeviceDiscoveryDialog(QDialog):
         self._devices: List[DiscoveredDevice] = []
         self._scan_worker = None
         self.setWindowTitle(tr("disc.title"))
-        self.resize(1320, 740)
+        self.resize(1440, 800)
+        self.setMinimumSize(1180, 680)
         self._init_ui()
         self._refresh_nics()
 
     def _init_ui(self):
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 16, 20, 16)
+        layout.setSpacing(12)
 
         # Top toolbar
         top = QHBoxLayout()
@@ -126,8 +129,10 @@ class DeviceDiscoveryDialog(QDialog):
 
         # Left: Device Table
         left_widget = QWidget(splitter)
+        left_widget.setProperty("class", "commandCard")
+        left_widget.setAttribute(Qt.WA_StyledBackground, True)
         left_layout = QVBoxLayout(left_widget)
-        left_layout.setContentsMargins(0, 0, 4, 0)
+        left_layout.setContentsMargins(12, 12, 12, 12)
         self.table = QTreeWidget(self)
         self.table.setColumnCount(9)
         self.table.setHeaderLabels([
@@ -163,7 +168,7 @@ class DeviceDiscoveryDialog(QDialog):
         self.table.setColumnWidth(4, 96)
         self.table.setColumnWidth(6, 118)
         self.table.setColumnWidth(7, 72)
-        self.table.setColumnWidth(8, 192)
+        self.table.setColumnWidth(8, 228)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.table.itemDoubleClicked.connect(self._on_item_double_clicked)
@@ -172,14 +177,18 @@ class DeviceDiscoveryDialog(QDialog):
 
         # Right: Settings & Logs
         right_widget = QWidget(splitter)
-        right_widget.setMinimumWidth(340)
+        right_widget.setMinimumWidth(420)
+        right_widget.setMaximumWidth(460)
         right_layout = QVBoxLayout(right_widget)
-        right_layout.setContentsMargins(4, 0, 0, 0)
+        right_layout.setContentsMargins(8, 0, 0, 0)
+        right_layout.setSpacing(12)
 
         # 1. Batch Activate & Modify IP
         act_group = QGroupBox(tr("disc.group_activate"))
         act_layout = QVBoxLayout(act_group)
         act_form = QFormLayout()
+        act_form.setSpacing(10)
+        act_form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
         self.edt_pwd = QLineEdit()
         self.edt_pwd.setEchoMode(QLineEdit.Password)
@@ -200,13 +209,15 @@ class DeviceDiscoveryDialog(QDialog):
         self.btn_activate = QPushButton(tr("disc.btn_activate_sel"))
         apply_icon(self.btn_activate, "zap", "#F59E0B", 14)
         self.btn_activate.clicked.connect(self._batch_activate)
-        btn_row.addWidget(self.btn_activate)
+        self.btn_activate.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        btn_row.addWidget(self.btn_activate, 1)
 
         self.btn_modify_ip = QPushButton(tr("disc.btn_batch_ip"))
         apply_icon(self.btn_modify_ip, "globe", "#A8C7FA", 14)
         self.btn_modify_ip.setToolTip(tr("disc.tip_batch_ip"))
         self.btn_modify_ip.clicked.connect(self._batch_modify_ip)
-        btn_row.addWidget(self.btn_modify_ip)
+        self.btn_modify_ip.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        btn_row.addWidget(self.btn_modify_ip, 1)
         act_layout.addLayout(btn_row)
 
         batch_hint = QLabel(tr("disc.batch_hint"))
@@ -219,6 +230,8 @@ class DeviceDiscoveryDialog(QDialog):
         nvr_group = QGroupBox(tr("disc.group_nvr"))
         nvr_layout = QVBoxLayout(nvr_group)
         nvr_form = QFormLayout()
+        nvr_form.setSpacing(10)
+        nvr_form.setLabelAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
         self.combo_nvr = QComboBox()
         self.combo_nvr.currentIndexChanged.connect(self._on_nvr_combo_changed)
@@ -238,16 +251,19 @@ class DeviceDiscoveryDialog(QDialog):
         ip_port_row.addWidget(self.edt_nvr_ip, 3)
         ip_port_row.addWidget(QLabel(tr("disc.label_port")))
         self.edt_nvr_port = QLineEdit("8000")
-        self.edt_nvr_port.setMaximumWidth(65)
+        self.edt_nvr_port.setMinimumWidth(76)
+        self.edt_nvr_port.setMaximumWidth(88)
         ip_port_row.addWidget(self.edt_nvr_port, 1)
         nvr_form.addRow(tr("disc.label_nvr_addr"), ip_port_row)
 
         auth_row = QHBoxLayout()
         self.edt_nvr_user = QLineEdit("admin")
+        self.edt_nvr_user.setMinimumWidth(140)
         auth_row.addWidget(self.edt_nvr_user, 1)
         auth_row.addWidget(QLabel(tr("disc.label_pwd")))
         self.edt_nvr_pwd = QLineEdit()
         self.edt_nvr_pwd.setEchoMode(QLineEdit.Password)
+        self.edt_nvr_pwd.setMinimumWidth(150)
         auth_row.addWidget(self.edt_nvr_pwd, 2)
         nvr_form.addRow(tr("disc.label_nvr_user"), auth_row)
         nvr_layout.addLayout(nvr_form)
@@ -256,12 +272,14 @@ class DeviceDiscoveryDialog(QDialog):
         self.btn_mount_nvr = QPushButton(tr("disc.btn_mount_nvr"))
         apply_icon(self.btn_mount_nvr, "monitor", "#22C55E", 14)
         self.btn_mount_nvr.clicked.connect(self._mount_to_nvr)
-        nvr_btn_row.addWidget(self.btn_mount_nvr)
+        self.btn_mount_nvr.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        nvr_btn_row.addWidget(self.btn_mount_nvr, 1)
 
         self.btn_add_client = QPushButton(tr("disc.btn_add_client"))
         apply_icon(self.btn_add_client, "plus", "#A8C7FA", 14)
         self.btn_add_client.clicked.connect(self._add_to_client)
-        nvr_btn_row.addWidget(self.btn_add_client)
+        self.btn_add_client.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        nvr_btn_row.addWidget(self.btn_add_client, 1)
         nvr_layout.addLayout(nvr_btn_row)
 
         nvr_hint = QLabel(tr("disc.nvr_hint"))
@@ -278,10 +296,21 @@ class DeviceDiscoveryDialog(QDialog):
         log_layout.addWidget(self.txt_log)
         right_layout.addWidget(log_group, 1)
 
-        splitter.addWidget(right_widget)
+        right_scroll = QScrollArea(splitter)
+        right_scroll.setWidgetResizable(True)
+        right_scroll.setFrameShape(QFrame.NoFrame)
+        right_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        right_scroll.setMinimumWidth(436)
+        right_scroll.setMaximumWidth(476)
+        right_scroll.setStyleSheet("QScrollArea { background-color: transparent; border: none; }")
+        right_scroll.viewport().setAutoFillBackground(False)
+        right_widget.setAttribute(Qt.WA_StyledBackground, True)
+        right_widget.setProperty("class", "pageSurface")
+        right_scroll.setWidget(right_widget)
+        splitter.addWidget(right_scroll)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 1)
-        splitter.setSizes([940, 350])
+        splitter.setSizes([980, 420])
         layout.addWidget(splitter, 1)
 
         self._populate_nvrs()
@@ -377,19 +406,22 @@ class DeviceDiscoveryDialog(QDialog):
             op_layout.setAlignment(Qt.AlignVCenter)
             btn_style = "padding: 1px 6px; font-size: 12px;"
             btn_act = QPushButton(tr("disc.row_activate"))
-            btn_act.setFixedHeight(24)
-            btn_act.setMinimumWidth(52)
+            btn_act.setFixedHeight(34)
+            btn_act.setProperty("class", "compactBtn")
+            btn_act.setMinimumWidth(64)
             btn_act.setStyleSheet(btn_style)
             btn_act.setEnabled(not dev.activated)
             btn_act.clicked.connect(lambda _=False, c=dev: self._activate_single(c))
             btn_ip = QPushButton(tr("disc.row_modify_ip"))
-            btn_ip.setFixedHeight(24)
-            btn_ip.setMinimumWidth(52)
+            btn_ip.setFixedHeight(34)
+            btn_ip.setProperty("class", "compactBtn")
+            btn_ip.setMinimumWidth(64)
             btn_ip.setStyleSheet(btn_style)
             btn_ip.clicked.connect(lambda _=False, c=dev: self._modify_single_ip(c))
             btn_rst = QPushButton(tr("disc.row_reset"))
-            btn_rst.setFixedHeight(24)
-            btn_rst.setMinimumWidth(58)
+            btn_rst.setFixedHeight(34)
+            btn_rst.setProperty("class", "compactBtn")
+            btn_rst.setMinimumWidth(72)
             btn_rst.setStyleSheet(btn_style)
             btn_rst.clicked.connect(lambda _=False, c=dev: self._factory_reset_single(c))
             op_layout.addWidget(btn_act)

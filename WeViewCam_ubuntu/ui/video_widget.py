@@ -42,7 +42,7 @@ class VideoSurface(QWidget):
         self.setAttribute(Qt.WA_NoSystemBackground, True)
         self.setAttribute(Qt.WA_OpaquePaintEvent, True)
         self.setAcceptDrops(True)
-        self.setStyleSheet("background-color: #0E0E0F;")
+        self.setStyleSheet("background-color: #131314;")
         self._win_id = int(self.winId())
 
         # Defer RtspPlayerManager import/registration until after initial window paint
@@ -78,7 +78,7 @@ class VideoSurface(QWidget):
             self.setStyleSheet("background-color: transparent;")
         else:
             self._current_frame = None
-            self.setStyleSheet("background-color: #0E0E0F;")
+            self.setStyleSheet("background-color: #131314;")
             self.update()
             self.repaint()
 
@@ -174,20 +174,21 @@ class VideoWidget(QFrame):
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.setMinimumSize(64, 48)
         self.setAcceptDrops(True)
-        self.setStyleSheet("QFrame#videoSlot { border: 2px solid #444746; background-color: #0E0E0F; border-radius: 4px; }")
+        self.setStyleSheet("QFrame#videoSlot { border: 1px solid #282A2C; background-color: #131314; border-radius: 16px; }")
 
         self._init_ui()
 
     def _init_ui(self):
         main_layout = QVBoxLayout(self)
-        main_layout.setContentsMargins(1, 1, 1, 1)
-        main_layout.setSpacing(0)
+        main_layout.setContentsMargins(6, 6, 6, 6)
+        main_layout.setSpacing(4)
 
         # 1. Top OSD Bar
         self.top_osd = QFrame(self)
-        self.top_osd.setStyleSheet("background-color: rgba(11, 17, 30, 0.85); min-height: 24px;")
+        self.top_osd.setProperty("class", "videoOsd")
+        self.top_osd.setMinimumHeight(32)
         top_layout = QHBoxLayout(self.top_osd)
-        top_layout.setContentsMargins(6, 2, 6, 2)
+        top_layout.setContentsMargins(12, 2, 6, 2)
         top_layout.setSpacing(6)
 
         # Recording dot
@@ -204,10 +205,10 @@ class VideoWidget(QFrame):
 
         # Slot close button
         self.btn_close = QPushButton("✕", self.top_osd)
-        self.btn_close.setFixedSize(18, 18)
+        self.btn_close.setFixedSize(28, 28)
         self.btn_close.setStyleSheet(
-            "QPushButton { background: transparent; color: #9AA0A6; border: none; font-size: 11px; } "
-            "QPushButton:hover { color: #f85149; background: rgba(255,255,255,0.1); border-radius: 2px; }"
+            "QPushButton { background: transparent; color: #9AA0A6; border: none; font-size: 12px; padding: 0px; min-height: 0px; border-radius: 14px; } "
+            "QPushButton:hover { color: #F9DEDC; background-color: #8C1D18; border-radius: 14px; }"
         )
         self.btn_close.clicked.connect(lambda: self.close_requested.emit(self.slot_id))
         top_layout.addWidget(self.btn_close)
@@ -221,9 +222,10 @@ class VideoWidget(QFrame):
 
         # 3. Bottom Status Bar (OSD)
         self.bottom_osd = QFrame(self)
-        self.bottom_osd.setStyleSheet("background-color: rgba(11, 17, 30, 0.85); min-height: 20px;")
+        self.bottom_osd.setProperty("class", "videoOsd")
+        self.bottom_osd.setMinimumHeight(28)
         bottom_layout = QHBoxLayout(self.bottom_osd)
-        bottom_layout.setContentsMargins(6, 1, 6, 1)
+        bottom_layout.setContentsMargins(12, 1, 12, 1)
 
         self.status_label = QLabel(tr("video.no_signal"), self.bottom_osd)
         self.status_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
@@ -249,11 +251,11 @@ class VideoWidget(QFrame):
         self._is_selected = bool(selected)
         if self._is_selected:
             self.setStyleSheet(
-                "QFrame#videoSlot { border: 2px solid #A8C7FA; background-color: #0E0E0F; border-radius: 4px; }"
+                "QFrame#videoSlot { border: 2px solid #A8C7FA; background-color: #131314; border-radius: 16px; }"
             )
         else:
             self.setStyleSheet(
-                "QFrame#videoSlot { border: 2px solid #444746; background-color: #0E0E0F; border-radius: 4px; }"
+                "QFrame#videoSlot { border: 1px solid #282A2C; background-color: #131314; border-radius: 16px; }"
             )
 
     def set_stream_info(self, channel_name: str, status: str = ""):

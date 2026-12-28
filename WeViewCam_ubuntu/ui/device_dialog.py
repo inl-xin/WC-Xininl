@@ -24,7 +24,8 @@ class DeviceDialog(QDialog):
         self.is_edit = device_info is not None
 
         self.setWindowTitle(tr("devdlg.title_edit") if self.is_edit else tr("devdlg.title_add"))
-        self.setFixedSize(500, 560)
+        self.setMinimumSize(560, 680)
+        self.resize(560, 680)
         self.setModal(True)
 
         self._init_ui()
@@ -150,7 +151,7 @@ class DeviceDialog(QDialog):
 
         self.btn_save = QPushButton(tr("devdlg.btn_save"), self)
         self.btn_save.setProperty("class", "primaryBtn")
-        self.btn_save.setStyleSheet("background-color: #A8C7FA; color: #062E6F; font-weight: bold;")
+        self.btn_save.setMinimumWidth(120)
         self.btn_save.clicked.connect(self._save_device)
         btn_layout.addWidget(self.btn_save)
 
