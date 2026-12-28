@@ -414,6 +414,35 @@ class DeviceManager:
                 return True
         return False
 
+    def rename_channel_and_sync(self, device_id: str, channel_no: int, new_name: str,
+                                callback=None) -> bool:
+        """Save locally at once, then push rename to device in a background thread.
+        callback(ok: bool, message: str) fires from the worker thread."""
+        if not self.update_channel_name(device_id, channel_no, new_name):
+            if callback: callback(False, "本地通道不存在")
+            return False
+        import threading
+        def _work():
+            try:
+                adapter = self.get_adapter(device_id)
+                dev = self._devices.get(device_id)
+                if adapter is None or dev is None:
+                    ok, msg = False, "设备不存在, 仅本地保存"
+                else:
+                    if not adapter.is_connected:
+                        if not adapter.login():
+                            ok, msg = False, "设备离线/登录失败, 仅本地保存"
+                            if callback: callback(ok, msg)
+                            return
+                        dev.is_connected = True
+                    ok, msg = adapter.set_channel_name(channel_no, new_name.strip())
+            except Exception as e:
+                ok, msg = False, f"同步异常: {e} (已本地保存)"
+            logger.info(f"通道改名同步 [{device_id} CH{channel_no}] ok={ok}: {msg}")
+            if callback: callback(ok, msg)
+        threading.Thread(target=_work, daemon=True, name="rename-sync").start()
+        return True
+
     def set_channel_enabled(self, device_id: str, channel_no: int, enabled: bool) -> bool:
         """Toggle a specific channel's enabled state."""
         dev = self._devices.get(device_id)

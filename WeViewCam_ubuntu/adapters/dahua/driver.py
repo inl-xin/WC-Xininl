@@ -246,6 +246,34 @@ class DahuaNativeDriver:
             return False
         return True
 
+    def set_channel_name(self, login_id: int, channel_no: int, name: str):
+        """Rename via ChannelTitle config. Returns (ok, message)."""
+        if not self.is_available:
+            return True, "模拟模式: 已模拟同步通道名"
+        if login_id <= 0:
+            return False, "大华设备未登录"
+        try:
+            from adapters.dahua.NetSDK.SDK_Struct import AV_CFG_ChannelName
+            nc = self.sdk_lib.net_client
+            ch = int(channel_no) - 1
+            buf = ctypes.create_string_buffer(16384)
+            if not nc.GetNewDevConfig(login_id, "ChannelTitle", ch, buf, len(buf), 0, 3000):
+                return False, f"GetNewDevConfig(ChannelTitle) 失败, 错误码 {self.sdk_lib.get_last_error()}"
+            cfg = AV_CFG_ChannelName()
+            cfg.nStructSize = ctypes.sizeof(cfg)
+            if not nc.ParseData("ChannelTitle", buf, cfg, ctypes.sizeof(cfg)):
+                return False, "ParseData(ChannelTitle) 失败"
+            encoded = name.strip().encode("utf-8", errors="ignore")[:255]
+            cfg.szName = encoded
+            out = ctypes.create_string_buffer(16384)
+            if not nc.PacketData("ChannelTitle", cfg, ctypes.sizeof(cfg), out, len(out)):
+                return False, "PacketData(ChannelTitle) 失败"
+            if not nc.SetNewDevConfig(login_id, "ChannelTitle", ch, out, len(out), 0, 0, 3000):
+                return False, f"SetNewDevConfig(ChannelTitle) 失败, 错误码 {self.sdk_lib.get_last_error()}"
+            return True, "已通过大华 SDK 同步到录像机"
+        except Exception as e:
+            return False, f"大华 SDK 改名异常: {e}"
+
     def get_channels(self, login_id: int, device_info: Optional[Any] = None) -> List[ChannelInfo]:
         """Enumerate camera channels for Dahua device with online status and real channel names."""
         if not self.is_available or login_id <= 0:

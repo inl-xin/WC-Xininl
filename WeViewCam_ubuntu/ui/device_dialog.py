@@ -19,6 +19,7 @@ class DeviceDialog(QDialog):
 
     def __init__(self, device_manager: DeviceManager, device_info: DeviceInfo = None, parent=None):
         super().__init__(parent)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.device_manager = device_manager
         self.device_info = device_info
         self.is_edit = device_info is not None

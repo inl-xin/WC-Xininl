@@ -1265,3 +1265,55 @@ class NET_DVR_WORKSTATE_V30(Structure):
 
 
 LPNET_DVR_WORKSTATE_V30 = POINTER(NET_DVR_WORKSTATE_V30)
+
+
+# --- Channel picture config (rename) : layout per official CHCNetSDK.cs ---
+NET_DVR_GET_PICCFG_V30 = 1002
+NET_DVR_SET_PICCFG_V30 = 1003
+NAME_LEN = 32
+
+class NET_DVR_SCHEDTIME(Structure):
+    _fields_=[("byStartHour",c_ubyte),("byStartMin",c_ubyte),("byStopHour",c_ubyte),("byStopMin",c_ubyte)]
+
+class NET_DVR_HANDLEEXCEPTION_V30(Structure):
+    _fields_=[("dwHandleType",c_uint32),("byRelAlarmOut",c_ubyte*96)]
+
+class NET_DVR_MOTION_V30(Structure):
+    _fields_=[("byMotionScope",c_ubyte*(96*64)),("byMotionSensitive",c_ubyte),
+              ("byEnableHandleMotion",c_ubyte),("byEnableDisplay",c_ubyte),("reservedData",c_ubyte),
+              ("struMotionHandleType",NET_DVR_HANDLEEXCEPTION_V30),
+              ("struAlarmTime",NET_DVR_SCHEDTIME*(7*8)),("byRelRecordChan",c_ubyte*64)]
+
+class NET_DVR_HIDEALARM_V30(Structure):
+    _fields_=[("dwEnableHideAlarm",c_uint32),("wHideAlarmAreaTopLeftX",c_ushort),
+              ("wHideAlarmAreaTopLeftY",c_ushort),("wHideAlarmAreaWidth",c_ushort),
+              ("wHideAlarmAreaHeight",c_ushort),("strHideAlarmHandleType",NET_DVR_HANDLEEXCEPTION_V30),
+              ("struAlarmTime",NET_DVR_SCHEDTIME*(7*8))]
+
+class NET_DVR_VILOST_V30(Structure):
+    _fields_=[("byEnableHandleVILost",c_ubyte),("strVILostHandleType",NET_DVR_HANDLEEXCEPTION_V30),
+              ("struAlarmTime",NET_DVR_SCHEDTIME*56)]
+
+class NET_DVR_SHELTER(Structure):
+    _fields_=[("wHideAreaTopLeftX",c_ushort),("wHideAreaTopLeftY",c_ushort),
+              ("wHideAreaWidth",c_ushort),("wHideAreaHeight",c_ushort)]
+
+class NET_DVR_PICCFG_V30(Structure):
+    _fields_=[("dwSize",c_uint32),("sChanName",c_ubyte*NAME_LEN),("dwVideoFormat",c_uint32),
+              ("byReservedData",c_ubyte*64),("dwShowChanName",c_uint32),
+              ("wShowNameTopLeftX",c_ushort),("wShowNameTopLeftY",c_ushort),
+              ("struVILost",NET_DVR_VILOST_V30),("struRes",NET_DVR_VILOST_V30),
+              ("struMotion",NET_DVR_MOTION_V30),("struHideAlarm",NET_DVR_HIDEALARM_V30),
+              ("dwEnableHide",c_uint32),("struShelter",NET_DVR_SHELTER*4),
+              ("dwShowOsd",c_uint32),("wOSDTopLeftX",c_ushort),("wOSDTopLeftY",c_ushort),
+              ("byOSDType",c_ubyte),("byDispWeek",c_ubyte),("byOSDAttrib",c_ubyte),
+              ("byHourOSDType",c_ubyte),("byFontSize",c_ubyte),("byRes",c_ubyte*63)]
+
+def encode_chan_name_gbk(name: str, max_bytes: int = NAME_LEN - 1) -> bytes:
+    """GBK-encode, truncating on a character boundary to fit sChanName+NUL."""
+    out = b""
+    for ch in (name or "").strip():
+        b = ch.encode("gbk", errors="ignore")
+        if len(out) + len(b) > max_bytes: break
+        out += b
+    return out

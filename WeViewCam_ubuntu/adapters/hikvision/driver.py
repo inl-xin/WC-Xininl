@@ -371,6 +371,34 @@ class HikvisionNativeDriver:
             return False
         return True
 
+    def set_channel_name(self, user_id: int, channel_no: int, name: str):
+        """Rename via NET_DVR_SET_PICCFG_V30. Returns (ok, message)."""
+        if not self.is_available:
+            return True, "模拟模式: 已模拟同步通道名"
+        if user_id < 0:
+            return False, "海康设备未登录"
+        from adapters.hikvision.structures import (
+            NET_DVR_PICCFG_V30, NET_DVR_GET_PICCFG_V30, NET_DVR_SET_PICCFG_V30,
+            encode_chan_name_gbk)
+        cfg = NET_DVR_PICCFG_V30()
+        cfg.dwSize = ctypes.sizeof(cfg)
+        bytes_ret = ctypes.c_ulong(0)
+        ok = self.sdk_lib.hcnetsdk.NET_DVR_GetDVRConfig(
+            user_id, NET_DVR_GET_PICCFG_V30, int(channel_no),
+            ctypes.byref(cfg), ctypes.sizeof(cfg), ctypes.byref(bytes_ret))
+        if not ok:
+            return False, f"NET_DVR_GET_PICCFG_V30 失败, 错误码 {self.sdk_lib.get_last_error()}"
+        encoded = encode_chan_name_gbk(name)
+        for i in range(len(cfg.sChanName)):
+            cfg.sChanName[i] = encoded[i] if i < len(encoded) else 0
+        cfg.dwShowChanName = 1
+        ok = self.sdk_lib.hcnetsdk.NET_DVR_SetDVRConfig(
+            user_id, NET_DVR_SET_PICCFG_V30, int(channel_no),
+            ctypes.byref(cfg), ctypes.sizeof(cfg))
+        if not ok:
+            return False, f"NET_DVR_SET_PICCFG_V30 失败, 错误码 {self.sdk_lib.get_last_error()}"
+        return True, "已通过海康 SDK 同步到录像机"
+
     def get_channels(self, user_id: int, device_info: Optional[Any] = None) -> List[ChannelInfo]:
         if not self.is_available or user_id < 0:
             return []

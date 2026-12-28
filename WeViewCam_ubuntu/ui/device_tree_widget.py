@@ -94,6 +94,7 @@ class DeviceExportDialog(QDialog):
 
     def __init__(self, devices: List[DeviceInfo], preselected_ids: Optional[List[str]] = None, parent=None):
         super().__init__(parent)
+        self.setWindowFlag(Qt.WindowContextHelpButtonHint, False)
         self.devices = devices
         self.preselected_ids = set(preselected_ids) if preselected_ids is not None else None
         self.export_action: Optional[str] = None  # "file" or "clipboard"
@@ -251,6 +252,7 @@ class DeviceTreeWidget(QWidget):
     add_device_requested = pyqtSignal()
     edit_device_requested = pyqtSignal(str)              # device_id
     delete_device_requested = pyqtSignal(str)            # device_id
+    rename_sync_done = pyqtSignal(bool, str)
 
     def __init__(self, device_manager: DeviceManager, parent=None, defer_load: bool = False):
         super().__init__(parent)
@@ -656,8 +658,20 @@ class DeviceTreeWidget(QWidget):
             text=current_name
         )
         if ok and new_name.strip():
-            self.device_manager.update_channel_name(device_id, channel_no, new_name.strip())
+            try:
+                self.rename_sync_done.disconnect(self._on_rename_sync_done)
+            except Exception:
+                pass
+            self.rename_sync_done.connect(self._on_rename_sync_done)
+            self.device_manager.rename_channel_and_sync(
+                device_id, channel_no, new_name.strip(),
+                callback=lambda ok_, msg: self.rename_sync_done.emit(ok_, msg))
             self.refresh_devices()
+
+    def _on_rename_sync_done(self, ok, msg):
+        key = "devtree.rename_sync_ok" if ok else "devtree.rename_sync_fail"
+        msg_box_exec(self, QMessageBox.Information if ok else QMessageBox.Warning,
+                     tr("devtree.rename_ch_title"), tr(key, msg=msg))
 
     def _disable_channel(self, device_id: str, channel_no: int, channel_name: str):
         reply = msg_box_exec(

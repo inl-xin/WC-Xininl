@@ -74,6 +74,25 @@ class DahuaAdapter(BaseDeviceAdapter):
             self._is_logged_in = False
         return True
 
+    def set_channel_name(self, channel_no: int, name: str):
+        if not self._is_logged_in or self._login_handle <= 0:
+            return False, "大华设备未登录/离线"
+        ok, msg = self.driver.set_channel_name(self._login_handle, channel_no, name)
+        if ok:
+            return ok, msg
+        from core.http_auth import http_request
+        from urllib.parse import quote
+        last = msg
+        for http_port in (80, 8080):
+            url = (f"http://{self.device_info.ip}:{http_port}/cgi-bin/configManager.cgi"
+                   f"?action=setConfig&ChannelTitle[{int(channel_no)-1}].Name={quote(name.strip(), safe='')}")
+            status, body = http_request("GET", url, self.device_info.username,
+                                        self.device_info.password, timeout=4)
+            if status == 200 and "OK" in body.upper():
+                return True, "已通过大华 CGI 同步到录像机"
+            last = f"CGI {status} {body[:60]}"
+        return False, f"SDK: {msg}; CGI 回退失败: {last}"
+
     def get_channels(self) -> List[ChannelInfo]:
         channels = self.driver.get_channels(self._login_handle, self._device_raw_info)
         for ch in channels:

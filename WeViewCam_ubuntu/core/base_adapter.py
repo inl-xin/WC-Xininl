@@ -238,6 +238,10 @@ class BaseDeviceAdapter(ABC):
         """Stop and cancel downloading."""
         pass
 
+    def set_channel_name(self, channel_no: int, name: str) -> Tuple[bool, str]:
+        """Push a channel rename to the device. Default: unsupported."""
+        return False, f"{self.device_info.protocol} 协议无可靠的通道改名接口, 仅本地保存"
+
     def refresh_play(self, play_handle: int, win_id: int = 0) -> bool:
         """Notify video renderer to adapt to new window resolution upon resize."""
         return True
