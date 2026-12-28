@@ -32,6 +32,38 @@ DEFAULT_SERVER_ID = "34020000002000000001"
 DEFAULT_DOMAIN = "3402000000"
 DEFAULT_SIP_PORT = 5060
 
+# --- Hardening limits (untrusted UDP input) -------------------------------
+MAX_PACKET_BYTES = 65536
+MAX_HEADER_LINES = 100
+MAX_HEADER_LINE = 2048
+MAX_HEADER_VALUE = 1024
+MAX_BODY_CHARS = 32768
+MAX_CATALOG_ITEMS = 1024        # per Catalog MESSAGE
+MAX_CHANNELS_PER_DEVICE = 4096
+MAX_DEVICES = 1024
+MAX_SESSIONS = 64
+MAX_NONCES = 2048
+NONCE_TTL_SECONDS = 300.0
+RATE_LIMIT_PER_MINUTE = 30      # unauthenticated / unknown-source requests
+_ID_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z._-]{0,63}$")
+_METHOD_RE = re.compile(r"^[A-Z][A-Z0-9_-]{1,19}$")
+_TAG_RE = re.compile(r"^[0-9A-Za-z._-]{1,64}$")
+
+
+def valid_gb_id(value: str) -> bool:
+    """GB28181 device/channel IDs are digit strings; accept a conservative
+    alphanumeric set and reject anything that could break out of a SIP
+    header, SDP line or MANSCDP XML element (CRLF / markup injection)."""
+    return bool(value) and bool(_ID_RE.match(value))
+
+
+def _sanitize_header_value(value: str) -> str:
+    """Strip CR/LF/control chars from a header value before reflecting it
+    into a response (response-splitting via spoofed source address)."""
+    cleaned = "".join(ch for ch in (value or "")
+                      if ch == "\t" or 0x20 <= ord(ch) != 0x7F)
+    return cleaned[:MAX_HEADER_VALUE].strip()
+
 
 # --------------------------------------------------------------------------
 # SIP message helpers
@@ -52,6 +84,8 @@ class SipMessage:
 
 def parse_sip_message(data: bytes) -> Optional[SipMessage]:
     """Parse one SIP message (request or response) from raw bytes."""
+    if not data or len(data) > MAX_PACKET_BYTES:
+        return None
     try:
         text = data.decode("utf-8", errors="replace")
     except Exception:
@@ -60,7 +94,11 @@ def parse_sip_message(data: bytes) -> Optional[SipMessage]:
     if not head:
         head, _, body = text.partition("\n\n")
     lines = [ln.rstrip("\r") for ln in head.split("\n") if ln.strip()]
-    if not lines:
+    if not lines or len(lines) > MAX_HEADER_LINES:
+        return None
+    if any(len(ln) > MAX_HEADER_LINE for ln in lines):
+        return None
+    if len(body) > MAX_BODY_CHARS:
         return None
     msg = SipMessage(start_line=lines[0].strip(), body=body)
     parts = msg.start_line.split(" ", 2)
@@ -69,24 +107,54 @@ def parse_sip_message(data: bytes) -> Optional[SipMessage]:
             msg.status_code = int(parts[1])
         except (IndexError, ValueError):
             return None
+        if not 100 <= msg.status_code <= 699:
+            return None
     elif len(parts) >= 2:
         msg.method = parts[0].upper()
         msg.request_uri = parts[1]
+        if not _METHOD_RE.match(msg.method):
+            return None
+        if len(msg.request_uri) > 512 or any(ord(c) < 0x21 for c in msg.request_uri):
+            return None
+        if len(parts) >= 3 and parts[2].strip().upper() != "SIP/2.0":
+            return None
+    else:
+        return None
     last_name = None
     for ln in lines[1:]:
         if ln[:1] in (" ", "\t") and last_name:  # folded header
-            msg.headers[last_name] += " " + ln.strip()
+            if last_name in _SINGLETON_HEADERS:
+                continue  # never let folding rewrite a security header
+            msg.headers[last_name] = _sanitize_header_value(
+                msg.headers[last_name] + " " + ln.strip())
             continue
         if ":" not in ln:
             continue
         name, value = ln.split(":", 1)
         last_name = name.strip().lower()
+        if not re.match(r"^[a-z0-9-]{1,64}$", last_name):
+            last_name = None
+            continue
         # Compact forms
         last_name = {"f": "from", "t": "to", "i": "call-id", "v": "via",
                      "l": "content-length", "c": "content-type",
                      "m": "contact", "s": "subject"}.get(last_name, last_name)
-        msg.headers[last_name] = value.strip()
+        if last_name in _SINGLETON_HEADERS and last_name in msg.headers:
+            continue  # first occurrence wins; duplicates are a smuggling vector
+        msg.headers[last_name] = _sanitize_header_value(value)
+    # Reject absurd Content-Length claims outright.
+    cl = msg.headers.get("content-length", "")
+    if cl:
+        try:
+            if int(cl) < 0 or int(cl) > MAX_BODY_CHARS * 4:
+                return None
+        except ValueError:
+            return None
     return msg
+
+
+_SINGLETON_HEADERS = {"from", "to", "call-id", "cseq", "authorization",
+                      "content-length", "expires", "contact"}
 
 
 def sip_uri_user(uri: str) -> str:
@@ -104,9 +172,19 @@ def md5_hex(text: str) -> str:
     return hashlib.md5(text.encode("utf-8")).hexdigest()
 
 
-def verify_digest(auth_header: str, method: str, password: str) -> bool:
-    """Verify a SIP Digest Authorization header against the password."""
-    params = dict(re.findall(r'(\w+)="?([^",]+)"?', auth_header or ""))
+def parse_digest_params(auth_header: str) -> Dict[str, str]:
+    return dict(re.findall(r'(\w+)="?([^",]+)"?', auth_header or ""))
+
+
+def verify_digest(auth_header: str, method: str, password: str,
+                  expected_realm: str = "") -> bool:
+    """Verify a SIP Digest Authorization header against the password.
+
+    The caller is responsible for checking that ``nonce`` was actually
+    issued by this server, is unexpired and is bound to this device/IP
+    (otherwise a captured Authorization header replays forever).
+    """
+    params = parse_digest_params(auth_header)
     user = params.get("username", "")
     realm = params.get("realm", "")
     nonce = params.get("nonce", "")
@@ -114,9 +192,22 @@ def verify_digest(auth_header: str, method: str, password: str) -> bool:
     response = params.get("response", "")
     if not (user and nonce and uri and response):
         return False
+    if expected_realm and realm != expected_realm:
+        return False
+    if not uri.lower().startswith(("sip:", "sips:")) or len(uri) > 512:
+        return False
+    if params.get("algorithm", "MD5").upper() != "MD5":
+        return False
     ha1 = md5_hex(f"{user}:{realm}:{password}")
     ha2 = md5_hex(f"{method}:{uri}")
-    expected = md5_hex(f"{ha1}:{nonce}:{ha2}")
+    qop = params.get("qop", "")
+    if qop:
+        if qop != "auth" or not params.get("cnonce") or not params.get("nc"):
+            return False
+        expected = md5_hex(
+            f"{ha1}:{nonce}:{params['nc']}:{params['cnonce']}:{qop}:{ha2}")
+    else:
+        expected = md5_hex(f"{ha1}:{nonce}:{ha2}")
     return secrets.compare_digest(expected, response.lower())
 
 
@@ -131,34 +222,53 @@ def build_digest_response(username: str, password: str, realm: str,
 # MANSCDP XML helpers
 # --------------------------------------------------------------------------
 
+def _safe_xml_root(body: str):
+    """Parse MANSCDP XML, refusing DTDs/entities (billion-laughs / XXE).
+
+    MANSCDP never needs a DOCTYPE; ElementTree does not fetch external
+    entities but internal entity expansion is still a memory DoS vector.
+    """
+    if not body or len(body) > MAX_BODY_CHARS:
+        return None
+    lowered = body.lower()
+    if "<!doctype" in lowered or "<!entity" in lowered:
+        logger.warning("GB28181 拒绝带 DOCTYPE/ENTITY 的 XML 报文")
+        return None
+    try:
+        return ET.fromstring(body.strip())
+    except ET.ParseError:
+        return None
+
+
 def parse_catalog_xml(body: str) -> Tuple[str, List[Dict[str, str]]]:
     """Parse a Catalog response MESSAGE body -> (device_id, channel items)."""
     device_id = ""
     items: List[Dict[str, str]] = []
-    try:
-        root = ET.fromstring(body.strip())
-    except ET.ParseError:
+    root = _safe_xml_root(body)
+    if root is None:
         return device_id, items
-    device_id = (root.findtext("DeviceID") or "").strip()
+    device_id = (root.findtext("DeviceID") or "").strip()[:64]
     device_list = root.find("DeviceList")
     if device_list is None:
         return device_id, items
-    for item in device_list.findall("Item"):
+    for item in device_list.findall("Item")[:MAX_CATALOG_ITEMS]:
         entry = {}
-        for child in item:
-            entry[child.tag] = (child.text or "").strip()
-        if entry.get("DeviceID"):
+        for child in list(item)[:64]:
+            if isinstance(child.tag, str):
+                entry[child.tag[:64]] = (child.text or "").strip()[:256]
+        # Channel IDs end up in SIP Request-URIs/SDP/XML: validate strictly.
+        if valid_gb_id(entry.get("DeviceID", "")):
             items.append(entry)
     return device_id, items
 
 
 def parse_manscdp_cmd(body: str) -> Tuple[str, str]:
     """Return (CmdType, DeviceID) from a MANSCDP XML body."""
-    try:
-        root = ET.fromstring(body.strip())
-    except ET.ParseError:
+    root = _safe_xml_root(body)
+    if root is None:
         return "", ""
-    return (root.findtext("CmdType") or "").strip(), (root.findtext("DeviceID") or "").strip()
+    return ((root.findtext("CmdType") or "").strip()[:64],
+            (root.findtext("DeviceID") or "").strip()[:64])
 
 
 # PTZ command bits (GB28181 PTZCmd byte 3)
@@ -214,11 +324,19 @@ class PlaySession:
 class RtpForwarder:
     """Receive PS-over-RTP/UDP, strip RTP headers, forward PS payload locally."""
 
-    def __init__(self, recv_port: int, forward_port: int):
+    def __init__(self, recv_port: int, forward_port: int,
+                 expected_ip: str = ""):
         self.recv_port = recv_port
         self.forward_port = forward_port
+        # Only the registered device may feed this forwarder; otherwise any
+        # sender could inject arbitrary UDP payloads into the local VLC
+        # port (or whatever else listens on forward_port).
+        self.expected_ip = expected_ip or ""
         self.bytes_received = 0
         self.packets_received = 0
+        self.packets_dropped = 0
+        self._locked_source: Optional[Tuple[str, int]] = None
+        self._locked_ssrc: Optional[bytes] = None
         self._sock: Optional[socket.socket] = None
         self._thread: Optional[threading.Thread] = None
         self._stop = threading.Event()
@@ -226,7 +344,8 @@ class RtpForwarder:
     def start(self) -> bool:
         try:
             self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            # No SO_REUSEADDR: on Windows it lets another local process
+            # steal/hijack the bound UDP port.
             self._sock.bind(("0.0.0.0", self.recv_port))
             self._sock.settimeout(0.5)
         except OSError as exc:
@@ -241,6 +360,10 @@ class RtpForwarder:
     def rtp_payload(packet: bytes) -> bytes:
         if len(packet) < 12:
             return b""
+        if packet[0] >> 6 != 2:            # RTP version must be 2
+            return b""
+        if packet[1] & 0x7F != 96:         # PS/90000 payload type we offered
+            return b""
         cc = packet[0] & 0x0F
         has_ext = bool(packet[0] & 0x10)
         offset = 12 + cc * 4
@@ -249,17 +372,35 @@ class RtpForwarder:
                 return b""
             ext_len = int.from_bytes(packet[offset + 2:offset + 4], "big")
             offset += 4 + ext_len * 4
-        return packet[offset:] if offset < len(packet) else b""
+        end = len(packet)
+        if packet[0] & 0x20:               # padding bit: strip padding
+            pad = packet[-1]
+            if pad == 0 or pad > end - offset:
+                return b""
+            end -= pad
+        return packet[offset:end] if offset < end else b""
 
     def _run(self):
         out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         while not self._stop.is_set():
             try:
-                data, _ = self._sock.recvfrom(65536)
+                data, src = self._sock.recvfrom(65536)
             except socket.timeout:
                 continue
             except OSError:
                 break
+            if self.expected_ip and src[0] != self.expected_ip:
+                self.packets_dropped += 1
+                continue
+            # TOFU-lock to the first valid stream (source addr + SSRC) so a
+            # second sender on the same host/NAT cannot inject mid-stream.
+            if self._locked_source is None:
+                if len(data) >= 12 and self.rtp_payload(data):
+                    self._locked_source = src
+                    self._locked_ssrc = data[8:12]
+            elif src != self._locked_source or data[8:12] != self._locked_ssrc:
+                self.packets_dropped += 1
+                continue
             payload = self.rtp_payload(data)
             if payload:
                 self.bytes_received += len(payload)
@@ -294,11 +435,16 @@ class GB28181Server:
                  heartbeat_timeout: float = 180.0,
                  on_device_online: Optional[Callable[[GBDevice], None]] = None,
                  on_device_offline: Optional[Callable[[GBDevice], None]] = None):
-        self.server_id = server_id
-        self.domain = domain or (server_id[:10] if len(server_id) >= 10 else DEFAULT_DOMAIN)
+        self.server_id = server_id if valid_gb_id(server_id) else DEFAULT_SERVER_ID
+        domain = domain or (server_id[:10] if len(server_id) >= 10 else DEFAULT_DOMAIN)
+        self.domain = domain if valid_gb_id(domain) else DEFAULT_DOMAIN
         self.sip_port = int(sip_port)
+        if not 1 <= self.sip_port <= 65535:
+            raise ValueError(f"invalid SIP port: {sip_port!r}")
         self.password = password or ""
-        self.heartbeat_timeout = float(heartbeat_timeout)
+        self.heartbeat_timeout = max(0.5, min(3600.0, float(heartbeat_timeout)))
+        self._nonces: Dict[str, Tuple[str, str, float]] = {}  # nonce->(dev,ip,exp)
+        self._rate: Dict[str, List[float]] = {}
         self.on_device_online = on_device_online
         self.on_device_offline = on_device_offline
         self.devices: Dict[str, GBDevice] = {}
@@ -328,7 +474,7 @@ class GB28181Server:
             return True
         try:
             self._sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self._sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            # No SO_REUSEADDR (Windows port-hijack semantics, see RTP note).
             self._sock.bind(("0.0.0.0", self.sip_port))
             self._sock.settimeout(0.5)
         except OSError as exc:
@@ -359,6 +505,48 @@ class GB28181Server:
             except OSError:
                 pass
             self._sock = None
+        for thread in (self._thread, self._watchdog):
+            if thread is not None and thread is not threading.current_thread():
+                thread.join(timeout=1.0)
+        self._thread = self._watchdog = None
+
+    # -- abuse controls ------------------------------------------------------
+    def _rate_limited(self, ip: str) -> bool:
+        """Sliding-window cap for unauthenticated/unknown-source requests,
+        so spoofed-source floods cannot turn us into a reflector or exhaust
+        nonce/device state."""
+        now = time.time()
+        with self._lock:
+            if len(self._rate) > 4096:
+                self._rate = {k: v for k, v in self._rate.items()
+                              if v and now - v[-1] < 60}
+            hits = [t for t in self._rate.get(ip, []) if now - t < 60]
+            hits.append(now)
+            self._rate[ip] = hits
+            return len(hits) > RATE_LIMIT_PER_MINUTE
+
+    def _issue_nonce(self, device_id: str, ip: str) -> str:
+        nonce = secrets.token_hex(16)
+        now = time.time()
+        with self._lock:
+            if len(self._nonces) >= MAX_NONCES:
+                self._nonces = {k: v for k, v in self._nonces.items()
+                                if v[2] > now}
+                while len(self._nonces) >= MAX_NONCES:
+                    self._nonces.pop(next(iter(self._nonces)), None)
+            self._nonces[nonce] = (device_id, ip, now + NONCE_TTL_SECONDS)
+        return nonce
+
+    def _nonce_valid(self, nonce: str, device_id: str, ip: str) -> bool:
+        with self._lock:
+            entry = self._nonces.get(nonce)
+            if entry is None:
+                return False
+            dev, bound_ip, expiry = entry
+            if expiry <= time.time():
+                self._nonces.pop(nonce, None)
+                return False
+            return dev == device_id and bound_ip == ip
 
     # -- sending -----------------------------------------------------------
     def _send(self, text: str, addr: Tuple[str, int]):
@@ -376,15 +564,15 @@ class GB28181Server:
 
     def _response(self, req: SipMessage, code: int, reason: str,
                   extra_headers: Optional[List[str]] = None) -> str:
-        to_header = req.header("to")
+        to_header = _sanitize_header_value(req.header("to"))
         if "tag=" not in to_header:
             to_header += f";tag={secrets.token_hex(4)}"
         lines = [f"SIP/2.0 {code} {reason}",
-                 f"Via: {req.header('via')}",
-                 f"From: {req.header('from')}",
+                 f"Via: {_sanitize_header_value(req.header('via'))}",
+                 f"From: {_sanitize_header_value(req.header('from'))}",
                  f"To: {to_header}",
-                 f"Call-ID: {req.header('call-id')}",
-                 f"CSeq: {req.header('cseq')}"]
+                 f"Call-ID: {_sanitize_header_value(req.header('call-id'))}",
+                 f"CSeq: {_sanitize_header_value(req.header('cseq'))}"]
         if extra_headers:
             lines.extend(extra_headers)
         lines.append("Content-Length: 0")
@@ -399,10 +587,10 @@ class GB28181Server:
                 continue
             except OSError:
                 break
-            msg = parse_sip_message(data)
-            if msg is None:
-                continue
             try:
+                msg = parse_sip_message(data)
+                if msg is None:
+                    continue
                 self._dispatch(msg, addr)
             except Exception as exc:  # never let one packet kill the server
                 logger.exception(f"GB28181 处理 SIP 报文异常: {exc}")
@@ -419,14 +607,15 @@ class GB28181Server:
         }.get(msg.method)
         if handler:
             handler(msg, addr)
-        else:
+        elif not self._rate_limited(addr[0]):
             self._send(self._response(msg, 405, "Method Not Allowed"), addr)
 
     # -- REGISTER ------------------------------------------------------------
     def _handle_register(self, msg: SipMessage, addr: Tuple[str, int]):
         device_id = sip_uri_user(msg.header("from")) or sip_uri_user(msg.request_uri)
-        if not device_id:
-            self._send(self._response(msg, 400, "Bad Request"), addr)
+        if not valid_gb_id(device_id):
+            if not self._rate_limited(addr[0]):
+                self._send(self._response(msg, 400, "Bad Request"), addr)
             return
         expires = msg.header("expires")
         if not expires:
@@ -436,89 +625,137 @@ class GB28181Server:
             expires_val = int(expires)
         except ValueError:
             expires_val = 3600
+        expires_val = max(0, min(86400, expires_val))
 
-        if self.password and expires_val > 0:
+        # Authenticate deregistration (expires=0) too: otherwise anyone who
+        # knows a device ID can kick it offline with one spoofed packet.
+        if self.password:
             auth = msg.header("authorization")
-            if not auth or not verify_digest(auth, "REGISTER", self.password):
-                nonce = secrets.token_hex(16)
+            nonce = parse_digest_params(auth).get("nonce", "") if auth else ""
+            if (not auth or not self._nonce_valid(nonce, device_id, addr[0])
+                    or not verify_digest(auth, "REGISTER", self.password,
+                                         expected_realm=self.domain)):
+                if self._rate_limited(addr[0]):
+                    return
                 challenge = (f'WWW-Authenticate: Digest realm="{self.domain}", '
-                             f'nonce="{nonce}", algorithm=MD5')
+                             f'nonce="{self._issue_nonce(device_id, addr[0])}", '
+                             f'algorithm=MD5')
                 self._send(self._response(msg, 401, "Unauthorized", [challenge]), addr)
                 logger.info(f"GB28181 设备 {device_id} 注册需鉴权, 已下发 401 挑战")
                 return
 
         date_header = "Date: " + datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
-        self._send(self._response(msg, 200, "OK",
-                                  [date_header, f"Expires: {expires_val}"]), addr)
+        callback = None
         with self._lock:
             if expires_val == 0:
                 dev = self.devices.get(device_id)
-                if dev:
+                if dev and dev.online:
                     dev.online = False
                     logger.info(f"GB28181 设备 {device_id} 注销下线")
-                    if self.on_device_offline:
-                        self.on_device_offline(dev)
-                return
-            dev = self.devices.get(device_id)
-            is_new = dev is None or not dev.online
-            if dev is None:
-                dev = GBDevice(device_id=device_id, addr=addr)
-                self.devices[device_id] = dev
-            dev.addr = addr
-            dev.contact_uri = msg.header("contact")
-            dev.registered_at = time.time()
-            dev.last_seen = time.time()
-            dev.online = True
-        logger.info(f"GB28181 设备注册成功 {device_id} from {addr[0]}:{addr[1]}")
-        if is_new and self.on_device_online:
-            self.on_device_online(dev)
+                    callback = (self.on_device_offline, dev)
+            else:
+                dev = self.devices.get(device_id)
+                is_new = dev is None or not dev.online
+                if dev is None:
+                    if len(self.devices) >= MAX_DEVICES:
+                        offline = [d for d in self.devices.values()
+                                   if not d.online]
+                        if not offline:
+                            self._send(self._response(
+                                msg, 503, "Service Unavailable"), addr)
+                            return
+                        oldest = min(offline, key=lambda d: d.last_seen)
+                        del self.devices[oldest.device_id]
+                    dev = GBDevice(device_id=device_id, addr=addr)
+                    self.devices[device_id] = dev
+                dev.addr = addr
+                dev.contact_uri = msg.header("contact")
+                dev.registered_at = time.time()
+                dev.last_seen = time.time()
+                dev.online = True
+                if is_new:
+                    callback = (self.on_device_online, dev)
+        self._send(self._response(msg, 200, "OK",
+                                  [date_header, f"Expires: {expires_val}"]), addr)
+        if expires_val > 0:
+            logger.info(f"GB28181 设备注册成功 {device_id} from {addr[0]}:{addr[1]}")
+        if callback and callback[0]:
+            callback[0](callback[1])
 
     # -- MESSAGE (Keepalive / Catalog response / alarms) ---------------------
     def _handle_message(self, msg: SipMessage, addr: Tuple[str, int]):
         cmd, device_id = parse_manscdp_cmd(msg.body)
+        from_id = sip_uri_user(msg.header("from"))
         if not device_id:
-            device_id = sip_uri_user(msg.header("from"))
-        self._send(self._response(msg, 200, "OK"), addr)
+            device_id = from_id
+        # MESSAGE carries no Digest auth in GB28181, so bind it to the
+        # registration: only a registered device, from its registered IP,
+        # may keep itself alive or publish a catalog.  Previously any
+        # sender could create/hijack a device entry (addr + catalog) with
+        # one unauthenticated MESSAGE, bypassing REGISTER auth entirely.
         with self._lock:
-            dev = self.devices.get(device_id)
-            if dev is None and device_id:
-                dev = GBDevice(device_id=device_id, addr=addr, online=True,
-                               registered_at=time.time())
-                self.devices[device_id] = dev
-            if dev is not None:
-                dev.addr = addr
-                dev.last_seen = time.time()
-                if not dev.online:
-                    dev.online = True
-                    logger.info(f"GB28181 设备 {device_id} 心跳恢复上线")
-                    if self.on_device_online:
-                        self.on_device_online(dev)
+            dev = self.devices.get(device_id) if valid_gb_id(device_id) else None
+        if (dev is None or not dev.online or dev.addr[0] != addr[0]
+                or (from_id and from_id != device_id)):
+            if not self._rate_limited(addr[0]):
+                self._send(self._response(msg, 403, "Forbidden"), addr)
+            logger.warning(f"GB28181 拒绝未注册/来源不符的 MESSAGE "
+                           f"device={device_id!r} from {addr[0]}:{addr[1]}")
+            return
+        self._send(self._response(msg, 200, "OK"), addr)
+        came_online = False
+        with self._lock:
+            dev.addr = (dev.addr[0], addr[1])  # port may roam, IP may not
+            dev.last_seen = time.time()
+            if not dev.online:
+                dev.online = True
+                came_online = True
+        if came_online:
+            logger.info(f"GB28181 设备 {device_id} 心跳恢复上线")
+            if self.on_device_online:
+                self.on_device_online(dev)
         if cmd == "Catalog":
             _, items = parse_catalog_xml(msg.body)
             with self._lock:
-                if dev is not None:
-                    # Merge: catalog may arrive in multiple MESSAGEs
-                    known = {c["DeviceID"]: c for c in dev.channels}
-                    for item in items:
-                        known[item["DeviceID"]] = item
-                    dev.channels = list(known.values())
-                    dev.catalog_event.set()
+                known = {c["DeviceID"]: c for c in dev.channels}
+                for item in items:
+                    if len(known) >= MAX_CHANNELS_PER_DEVICE \
+                            and item["DeviceID"] not in known:
+                        break
+                    known[item["DeviceID"]] = item
+                dev.channels = list(known.values())
+                dev.catalog_event.set()
             logger.info(f"GB28181 设备 {device_id} 目录更新: {len(items)} 个通道")
         elif cmd == "Keepalive":
             logger.debug(f"GB28181 心跳 {device_id}")
         elif cmd:
-            logger.info(f"GB28181 MESSAGE CmdType={cmd} device={device_id}")
+            logger.info(f"GB28181 MESSAGE CmdType={cmd[:32]!r} device={device_id}")
 
     # -- responses to our requests -------------------------------------------
     def _handle_response(self, msg: SipMessage, addr: Tuple[str, int]):
         call_id = msg.header("call-id")
-        cseq_method = msg.header("cseq").split(" ")[-1].upper()
+        cseq_parts = msg.header("cseq").split(" ")
+        cseq_method = cseq_parts[-1].upper()
         session = self.sessions.get(call_id)
         if session is None:
             return
+        # Only the invited device may answer its INVITE/BYE.
+        if session.device_addr and addr[0] != session.device_addr[0]:
+            logger.warning(f"GB28181 忽略来源不符的 SIP 响应 call-id={call_id!r} "
+                           f"from {addr[0]}")
+            return
+        try:
+            cseq_num = int(cseq_parts[0])
+        except (IndexError, ValueError):
+            return
+        expected_cseq = (session.invite_cseq if cseq_method == "INVITE"
+                         else session.invite_cseq + 1)
+        if cseq_num != expected_cseq:
+            return
         if cseq_method == "INVITE":
             if msg.status_code == 200:
-                session.remote_tag = _tag_of(msg.header("to"))
+                tag = _tag_of(msg.header("to"))
+                session.remote_tag = tag if _TAG_RE.match(tag) else ""
                 self._send(self._build_ack(session), addr)
                 session.established.set()
                 logger.info(f"GB28181 点播建立 通道 {session.channel_id} "
@@ -532,16 +769,22 @@ class GB28181Server:
             self.sessions.pop(call_id, None)
 
     def _handle_bye(self, msg: SipMessage, addr: Tuple[str, int]):
+        session = self.sessions.get(msg.header("call-id"))
+        if session is None or (session.device_addr
+                               and addr[0] != session.device_addr[0]):
+            if not self._rate_limited(addr[0]):
+                self._send(self._response(msg, 481, "Call Leg Does Not Exist"),
+                           addr)
+            return
         self._send(self._response(msg, 200, "OK"), addr)
-        session = self.sessions.pop(msg.header("call-id"), None)
-        if session and session.forwarder:
+        self.sessions.pop(session.call_id, None)
+        if session.forwarder:
             session.forwarder.stop()
-        logger.info(f"GB28181 设备主动 BYE call-id={msg.header('call-id')}")
+        logger.info(f"GB28181 设备主动 BYE call-id={session.call_id}")
 
     # -- watchdog --------------------------------------------------------------
     def _watchdog_loop(self):
-        while not self._stop.is_set():
-            time.sleep(5)
+        while not self._stop.wait(5):
             now = time.time()
             with self._lock:
                 stale = [d for d in self.devices.values()
@@ -570,6 +813,8 @@ class GB28181Server:
         ]
 
     def query_catalog(self, device_id: str) -> bool:
+        if not valid_gb_id(device_id):
+            return False
         dev = self.devices.get(device_id)
         if dev is None or not dev.online:
             return False
@@ -589,6 +834,10 @@ class GB28181Server:
     def build_invite(self, device_id: str, channel_id: str, rtp_port: int,
                      ssrc: str, call_id: str, tag: str) -> str:
         """Build the INVITE request text (exported for tests/inspection)."""
+        if not (valid_gb_id(device_id) and valid_gb_id(channel_id)):
+            raise ValueError("invalid GB28181 device/channel id")
+        if not (1 <= int(rtp_port) <= 65535) or not re.match(r"^\d{1,20}$", ssrc):
+            raise ValueError("invalid RTP port/SSRC")
         sdp = "\r\n".join([
             "v=0",
             f"o={channel_id} 0 0 IN IP4 {self.local_ip}",
@@ -611,6 +860,20 @@ class GB28181Server:
 
     def invite_play(self, device_id: str, channel_id: str, rtp_port: int,
                     forward_port: int, timeout: float = 8.0) -> Optional[PlaySession]:
+        if not (valid_gb_id(device_id) and valid_gb_id(channel_id)):
+            logger.warning("GB28181 点播失败: 设备/通道 ID 不合法")
+            return None
+        if not (1024 <= int(rtp_port) <= 65535
+                and 1024 <= int(forward_port) <= 65535
+                and int(rtp_port) != int(forward_port)):
+            logger.warning(f"GB28181 点播失败: RTP/转发端口不合法 "
+                           f"{rtp_port}/{forward_port}")
+            return None
+        timeout = max(0.5, min(30.0, float(timeout)))
+        with self._lock:
+            if len(self.sessions) >= MAX_SESSIONS:
+                logger.warning("GB28181 点播失败: 并发会话已达上限")
+                return None
         dev = self.devices.get(device_id)
         if dev is None or not dev.online:
             logger.warning(f"GB28181 点播失败: 设备 {device_id} 未注册/离线")
@@ -622,7 +885,7 @@ class GB28181Server:
                               channel_id=channel_id, local_tag=tag,
                               rtp_port=rtp_port, forward_port=forward_port,
                               ssrc=ssrc, device_addr=dev.addr)
-        forwarder = RtpForwarder(rtp_port, forward_port)
+        forwarder = RtpForwarder(rtp_port, forward_port, expected_ip=dev.addr[0])
         if not forwarder.start():
             return None
         session.forwarder = forwarder
@@ -665,6 +928,8 @@ class GB28181Server:
     def ptz_control(self, device_id: str, channel_id: str, cmd_bits: int,
                     h_speed: int = 0, v_speed: int = 0,
                     zoom_speed: int = 0) -> bool:
+        if not (valid_gb_id(device_id) and valid_gb_id(channel_id)):
+            return False
         dev = self.devices.get(device_id)
         if dev is None or not dev.online:
             return False

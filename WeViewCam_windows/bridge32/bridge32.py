@@ -53,6 +53,35 @@ ERR_PREVIEW_FAILED = "preview_failed"
 ERR_PTZ_FAILED = "ptz_failed"
 ERR_SDK = "sdk_error"
 
+# --- Hardening limits (stdin is a pipe, but never trust it blindly) -------
+MAX_LINE_BYTES = 65536
+MAX_SESSIONS = 64
+MAX_PLAYS = 256
+MAX_CHANNELS = 1024
+_COMMANDS = {"ping", "init", "login", "logout", "channels", "preview",
+             "stop_preview", "ptz"}
+
+
+def _req_int(params, key, lo, hi, default=None):
+    value = params.get(key, default)
+    if isinstance(value, bool) or not isinstance(value, int):
+        # JSON numbers that are integral floats are tolerated, nothing else.
+        if isinstance(value, float) and value.is_integer():
+            value = int(value)
+        else:
+            raise BridgeError(ERR_BAD_REQUEST, "%s must be an integer" % key)
+    if not lo <= value <= hi:
+        raise BridgeError(ERR_BAD_REQUEST,
+                          "%s out of range %d..%d" % (key, lo, hi))
+    return value
+
+
+def _req_str(params, key, max_len, default=""):
+    value = params.get(key, default)
+    if not isinstance(value, str) or len(value) > max_len or "\x00" in value:
+        raise BridgeError(ERR_BAD_REQUEST, "%s must be a short string" % key)
+    return value
+
 
 class BridgeError(Exception):
     def __init__(self, code, message):
@@ -116,6 +145,8 @@ class DahuaLegacy:
             return -1
 
     def login(self, ip, port, username, password):
+        if not 1 <= int(port) <= 65535:
+            raise BridgeError(ERR_BAD_REQUEST, "port out of range")
         self.init()
         info = _DahuaDeviceInfoEx()
         error = ctypes.c_int(0)
@@ -132,8 +163,8 @@ class DahuaLegacy:
                 % (error.value, self._last_error()))
         serial = info.sSerialNumber.decode("utf-8", "replace").strip("\x00 ")
         return int(login_id), {
-            "serial_no": serial,
-            "channel_count": int(info.nChanNum),
+            "serial_no": serial[:64],
+            "channel_count": max(0, min(MAX_CHANNELS, int(info.nChanNum))),
             "start_channel": 1,  # Dahua channels are 0-based in the SDK
             "dvr_type": int(info.nDVRType),
         }
@@ -251,6 +282,8 @@ class HikvisionLegacy:
             return -1
 
     def login(self, ip, port, username, password):
+        if not 1 <= int(port) <= 65535:
+            raise BridgeError(ERR_BAD_REQUEST, "port out of range")
         self.init()
         info = _HikDeviceInfoV30()
         self.dll.NET_DVR_Login_V30.restype = ctypes.c_long
@@ -265,8 +298,8 @@ class HikvisionLegacy:
         analog = int(info.byChanNum)
         digital = int(info.byIPChanNum) + int(info.byHighDChanNum) * 256
         return int(user_id), {
-            "serial_no": serial,
-            "channel_count": analog + digital,
+            "serial_no": serial[:64],
+            "channel_count": max(0, min(MAX_CHANNELS, analog + digital)),
             "analog_channels": analog,
             "digital_channels": digital,
             "start_channel": int(info.byStartChan) or 1,
@@ -318,8 +351,9 @@ class Bridge:
     def __init__(self):
         self._drivers = {}    # vendor -> driver instance (lazy)
         self._sessions = {}   # session_id -> {vendor, login_id, info}
-        self._plays = {}      # play_id -> {vendor, session}
+        self._plays = {}      # internal play_id -> {vendor, session, sdk_id}
         self._next_session = 1
+        self._next_play = 1
 
     # -- SDK loading -------------------------------------------------------
     def _driver(self, vendor):
@@ -335,12 +369,14 @@ class Bridge:
         if not os.path.isfile(dll_path):
             raise BridgeError(ERR_DLL_MISSING, "missing DLL: %s" % dll_path)
         # Let the loader resolve the vendor's dependency DLLs.
+        # Resolve dependency DLLs via add_dll_directory only; do not mutate
+        # PATH (a poisoned PATH entry would become a DLL-planting vector
+        # for every later load in this process).
         if hasattr(os, "add_dll_directory"):
             try:
                 os.add_dll_directory(SDK_DIRS[vendor])
             except OSError:
                 pass
-        os.environ["PATH"] = SDK_DIRS[vendor] + os.pathsep + os.environ.get("PATH", "")
         try:
             dll = ctypes.WinDLL(dll_path)
         except OSError as exc:
@@ -351,6 +387,8 @@ class Bridge:
 
     def _session(self, params):
         sid = params.get("session")
+        if isinstance(sid, bool) or not isinstance(sid, int):
+            raise BridgeError(ERR_BAD_REQUEST, "session must be an integer")
         session = self._sessions.get(sid)
         if session is None:
             raise BridgeError(ERR_NO_SESSION, "no such session: %r" % (sid,))
@@ -367,14 +405,19 @@ class Bridge:
         return {"vendor": vendor, "initialized": True}
 
     def cmd_login(self, params):
-        vendor = params.get("vendor", "")
-        ip = params.get("ip", "")
+        vendor = _req_str(params, "vendor", 32)
+        ip = _req_str(params, "ip", 255)
         if not ip:
             raise BridgeError(ERR_BAD_REQUEST, "login requires ip")
+        if len(self._sessions) >= MAX_SESSIONS:
+            raise BridgeError(ERR_SDK, "too many bridge sessions")
         default_port = 37777 if vendor == "dahua" else 8000
+        port = params.get("port") or default_port
+        port = _req_int({"port": port}, "port", 1, 65535)
         login_id, info = self._driver(vendor).login(
-            ip, int(params.get("port") or default_port),
-            params.get("username", "admin"), params.get("password", ""))
+            ip, port,
+            _req_str(params, "username", 128, "admin"),
+            _req_str(params, "password", 256, ""))
         sid = self._next_session
         self._next_session += 1
         self._sessions[sid] = {"vendor": vendor, "login_id": login_id, "info": info}
@@ -386,68 +429,106 @@ class Bridge:
         sid, session = self._session(params)
         for play_id in [p for p, v in self._plays.items() if v["session"] == sid]:
             self.cmd_stop_preview({"play_id": play_id})
-        ok = self._driver(session["vendor"]).logout(session["login_id"])
-        del self._sessions[sid]
+        try:
+            ok = self._driver(session["vendor"]).logout(session["login_id"])
+        finally:
+            self._sessions.pop(sid, None)  # never leak the session slot
         return {"session": sid, "logged_out": bool(ok)}
 
     def cmd_channels(self, params):
         sid, session = self._session(params)
         info = session["info"]
-        count = int(info.get("channel_count") or 0)
-        start = int(info.get("start_channel") or 1)
+        count = max(0, min(MAX_CHANNELS, int(info.get("channel_count") or 0)))
+        start = max(1, min(MAX_CHANNELS, int(info.get("start_channel") or 1)))
         channels = [{"channel_no": start + i, "name": "Channel %d" % (i + 1),
                      "is_online": True} for i in range(count)]
         return {"session": sid, "channels": channels}
 
     def cmd_preview(self, params):
         sid, session = self._session(params)
-        channel = params.get("channel")
-        hwnd = params.get("hwnd")
-        if channel is None or hwnd is None:
-            raise BridgeError(ERR_BAD_REQUEST, "preview requires channel and hwnd")
-        play_id = self._driver(session["vendor"]).preview(
-            session["login_id"], int(channel), int(hwnd),
-            int(params.get("stream_type") or 0))
-        self._plays[play_id] = {"vendor": session["vendor"], "session": sid}
-        return {"play_id": play_id, "channel": int(channel)}
+        channel = _req_int(params, "channel", 1, MAX_CHANNELS)
+        # HWND is owned by the parent process by design; still require a
+        # plausible non-null pointer-sized integer, not a string/float/bool.
+        hwnd = _req_int(params, "hwnd", 1, 2 ** 63 - 1)
+        stream_type = _req_int(params, "stream_type", 0, 1, default=0)
+        if len(self._plays) >= MAX_PLAYS:
+            raise BridgeError(ERR_SDK, "too many bridge previews")
+        sdk_id = self._driver(session["vendor"]).preview(
+            session["login_id"], channel, hwnd, stream_type)
+        # Internal IDs: raw SDK handles can collide across vendors/sessions
+        # and must not let one session stop another session's stream.
+        play_id = self._next_play
+        self._next_play += 1
+        self._plays[play_id] = {"vendor": session["vendor"], "session": sid,
+                                "sdk_id": sdk_id}
+        return {"play_id": play_id, "channel": channel}
 
     def cmd_stop_preview(self, params):
         play_id = params.get("play_id")
+        if isinstance(play_id, bool) or not isinstance(play_id, int):
+            raise BridgeError(ERR_BAD_REQUEST, "play_id must be an integer")
         play = self._plays.pop(play_id, None)
         if play is None:
             raise BridgeError(ERR_BAD_REQUEST, "no such play_id: %r" % (play_id,))
-        ok = self._driver(play["vendor"]).stop_preview(play_id)
+        ok = self._driver(play["vendor"]).stop_preview(play["sdk_id"])
         return {"play_id": play_id, "stopped": bool(ok)}
 
     def cmd_ptz(self, params):
         sid, session = self._session(params)
+        channel = _req_int(params, "channel", 1, MAX_CHANNELS, default=1)
+        command = _req_str(params, "command", 32)
+        speed = params.get("speed")
+        if speed is not None:
+            speed = _req_int(params, "speed", 1, 8)
         self._driver(session["vendor"]).ptz(
-            session["login_id"], int(params.get("channel") or 1),
-            params.get("command", ""), bool(params.get("stop")),
-            params.get("speed"))
-        return {"session": sid, "command": params.get("command"),
+            session["login_id"], channel, command,
+            bool(params.get("stop")), speed)
+        return {"session": sid, "command": command,
                 "stop": bool(params.get("stop"))}
 
     def dispatch(self, request):
         if not isinstance(request, dict) or "cmd" not in request:
             raise BridgeError(ERR_BAD_REQUEST, "request must be an object with cmd")
-        handler = getattr(self, "cmd_" + str(request["cmd"]), None)
-        if handler is None:
-            raise BridgeError(ERR_UNKNOWN_CMD, "unknown command: %s" % request["cmd"])
-        return handler(request.get("params") or {})
+        cmd = request["cmd"]
+        # Explicit whitelist: never resolve arbitrary attributes by name.
+        if not isinstance(cmd, str) or cmd not in _COMMANDS:
+            raise BridgeError(ERR_UNKNOWN_CMD, "unknown command: %r" % (cmd,))
+        params = request.get("params") or {}
+        if not isinstance(params, dict):
+            raise BridgeError(ERR_BAD_REQUEST, "params must be an object")
+        return getattr(self, "cmd_" + cmd)(params)
 
 
 def main():
     bridge = Bridge()
     log("ready, python_bits=%d pid=%d" % (struct.calcsize("P") * 8, os.getpid()))
-    for line in sys.stdin:
-        line = line.strip()
+    stdin = sys.stdin.buffer
+    while True:
+        raw = stdin.readline(MAX_LINE_BYTES + 1)
+        if not raw:
+            return 0
+        if len(raw) > MAX_LINE_BYTES and not raw.endswith(b"\n"):
+            # Oversized line: drain to the newline, answer once, stay alive.
+            while raw and not raw.endswith(b"\n"):
+                raw = stdin.readline(MAX_LINE_BYTES + 1)
+            sys.stdout.write(json.dumps(
+                {"id": None, "ok": False,
+                 "error": {"code": ERR_BAD_REQUEST,
+                           "message": "request line too large"}}) + "\n")
+            sys.stdout.flush()
+            continue
+        line = raw.decode("utf-8", "replace").strip()
         if not line:
             continue
         request_id = None
         try:
             request = json.loads(line)
+            if not isinstance(request, dict):
+                raise BridgeError(ERR_BAD_REQUEST, "request must be an object")
             request_id = request.get("id")
+            if isinstance(request_id, bool) or not isinstance(
+                    request_id, (int, str, type(None))):
+                request_id = None
             if request.get("cmd") == "shutdown":
                 sys.stdout.write(json.dumps(
                     {"id": request_id, "ok": True, "result": {"bye": True}}) + "\n")
@@ -457,17 +538,17 @@ def main():
             response = {"id": request_id, "ok": True, "result": result}
         except BridgeError as exc:
             response = {"id": request_id, "ok": False,
-                        "error": {"code": exc.code, "message": exc.message}}
+                        "error": {"code": exc.code, "message": exc.message[:512]}}
         except (ValueError, TypeError) as exc:
             response = {"id": request_id, "ok": False,
-                        "error": {"code": ERR_BAD_REQUEST, "message": str(exc)}}
+                        "error": {"code": ERR_BAD_REQUEST,
+                                  "message": str(exc)[:512]}}
         except Exception as exc:  # keep the bridge alive on unexpected errors
             traceback.print_exc(file=sys.stderr)
             response = {"id": request_id, "ok": False,
-                        "error": {"code": ERR_SDK, "message": str(exc)}}
+                        "error": {"code": ERR_SDK, "message": str(exc)[:512]}}
         sys.stdout.write(json.dumps(response) + "\n")
         sys.stdout.flush()
-    return 0
 
 
 if __name__ == "__main__":

@@ -7,9 +7,32 @@ Provides consistent logging formatting for the surveillance system with instant 
 import os
 import sys
 import logging
+import re
 from datetime import datetime
 
 _LOGGER_INITIALIZED = False
+
+_SENSITIVE_PATTERNS = [
+    (re.compile(r'(?i)("(?:password|passwd|pwd|gb_password|secret|token|api_key)"\s*:\s*")[^"]*"'), r'\1***"'),
+    (re.compile(r"(?i)\b(password|passwd|pwd|gb_password|secret|token)\s*[=:]\s*\S+"), r"\1=***"),
+    (re.compile(r"(://[^:/@\s]+:)[^@/\s]+@"), r"\1***@"),
+]
+
+
+class SensitiveDataFilter(logging.Filter):
+    """Mask credential values in log records before they reach any handler."""
+
+    def filter(self, record):
+        try:
+            msg = record.getMessage()
+            masked = msg
+            for pat, repl in _SENSITIVE_PATTERNS:
+                masked = pat.sub(repl, masked)
+            if masked != msg:
+                record.msg, record.args = masked, ()
+        except Exception:
+            pass
+        return True
 
 
 class FlushStreamHandler(logging.StreamHandler):
@@ -46,6 +69,7 @@ def setup_logger(log_dir: str = "logs", log_level: int = logging.INFO) -> loggin
 
     logger.setLevel(log_level)
     logger.propagate = False
+    logger.addFilter(SensitiveDataFilter())
 
     # Create log directory if not exists
     if not os.path.isabs(log_dir):

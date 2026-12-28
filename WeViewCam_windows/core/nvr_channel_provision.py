@@ -337,16 +337,18 @@ def provision_to_nvr_direct(
         sys.path.insert(0, base)
 
     if proto == "hikvision":
-        sdk_dir = os.path.join(base, "sdk", "hikvision", "win64")
-        dll_path = os.path.join(sdk_dir, "HCNetSDK.dll")
+        plat_dir = "win64" if sys.platform == "win32" else "linux64"
+        lib_name = "HCNetSDK.dll" if sys.platform == "win32" else "libhcnetsdk.so"
+        sdk_dir = os.path.join(base, "sdk", "hikvision", plat_dir)
+        dll_path = os.path.join(sdk_dir, lib_name)
         if not os.path.isfile(dll_path):
-            return False, "未找到海康 HCNetSDK.dll", []
+            return False, f"未找到海康 {lib_name}", []
         if hasattr(os, "add_dll_directory"):
             try:
                 os.add_dll_directory(sdk_dir)
             except Exception:
                 pass
-        hc = ctypes.WinDLL(dll_path)
+        hc = ctypes.WinDLL(dll_path) if sys.platform == "win32" else ctypes.CDLL(dll_path)
         hc.NET_DVR_Init()
         hc.NET_DVR_Login_V30.restype = ctypes.c_int32
         dev_buf = ctypes.create_string_buffer(256)

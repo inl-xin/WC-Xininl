@@ -40,6 +40,17 @@ class Bridge32Unavailable(Bridge32Error):
     """Bridge process could not start / died / timed out."""
 
 
+MAX_RESPONSE_BYTES = 1024 * 1024
+
+
+def _clean_text(value, limit=512):
+    """Bridge/SDK strings end up in logs and UI: strip control chars
+    (log injection) and cap length."""
+    text = str(value or "")
+    return "".join(ch for ch in text
+                   if ch in "\t" or 0x20 <= ord(ch) != 0x7F)[:limit]
+
+
 def _app_dir():
     if getattr(sys, "frozen", False):
         return os.path.dirname(os.path.abspath(sys.executable))
@@ -81,8 +92,12 @@ class Bridge32Client:
                 "bridge script not found: %s" % self.bridge_script)
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
+            # List-form argv (no shell).  -I: isolated mode, ignore
+            # PYTHONPATH/PYTHON* env so a poisoned environment cannot make
+            # the bridge import attacker modules.  Paths themselves come
+            # from app config / WC_BRIDGE32_* env and are trusted config.
             self._proc = subprocess.Popen(
-                [self.python32_path, self.bridge_script],
+                [self.python32_path, "-I", self.bridge_script],
                 stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
                 bufsize=1, creationflags=creationflags,
@@ -133,6 +148,7 @@ class Bridge32Client:
     def call(self, cmd, params=None, timeout=None):
         """Send one command, return its ``result`` dict or raise Bridge32Error."""
         timeout = self.timeout if timeout is None else float(timeout)
+        timeout = max(0.1, min(120.0, timeout))
         with self._lock:
             if not self.is_alive():
                 self.start()
@@ -146,15 +162,25 @@ class Bridge32Client:
             except (OSError, ValueError) as exc:
                 raise Bridge32Unavailable("bridge_died", "write failed: %s" % exc)
             response = self._read_response(timeout)
+        if not isinstance(response, dict):
+            raise Bridge32Unavailable("protocol_mismatch",
+                                      "bridge reply is not an object")
         if response.get("id") != request_id:
             raise Bridge32Unavailable(
                 "protocol_mismatch",
                 "expected id %s, got %r" % (request_id, response.get("id")))
         if not response.get("ok"):
             error = response.get("error") or {}
-            raise Bridge32Error(error.get("code", "unknown"),
-                                error.get("message", "bridge error"))
-        return response.get("result") or {}
+            if not isinstance(error, dict):
+                error = {}
+            raise Bridge32Error(_clean_text(error.get("code", "unknown"), 64),
+                                _clean_text(error.get("message",
+                                                      "bridge error")))
+        result = response.get("result") or {}
+        if not isinstance(result, dict):
+            raise Bridge32Unavailable("protocol_mismatch",
+                                      "bridge result is not an object")
+        return result
 
     def _read_response(self, timeout):
         """Read one JSON line, enforcing ``timeout`` via a helper thread."""
@@ -162,7 +188,9 @@ class Bridge32Client:
 
         def reader():
             try:
-                box["line"] = self._proc.stdout.readline()
+                # Bounded read: a wedged/compromised bridge must not be
+                # able to exhaust main-process memory with one huge line.
+                box["line"] = self._proc.stdout.readline(MAX_RESPONSE_BYTES + 1)
             except Exception as exc:  # pragma: no cover - defensive
                 box["error"] = exc
 
@@ -180,6 +208,14 @@ class Bridge32Client:
                 pass
             raise Bridge32Unavailable(
                 "timeout", "bridge did not answer within %.1fs" % timeout)
+        if box.get("line") and len(box["line"]) > MAX_RESPONSE_BYTES:
+            proc, self._proc = self._proc, None
+            try:
+                proc.kill()
+            except OSError:
+                pass
+            raise Bridge32Unavailable("protocol_mismatch",
+                                      "bridge response too large")
         if "error" in box or not box.get("line"):
             raise Bridge32Unavailable(
                 "bridge_died",
@@ -189,7 +225,8 @@ class Bridge32Client:
             return json.loads(box["line"])
         except ValueError:
             raise Bridge32Unavailable(
-                "protocol_mismatch", "non-JSON reply: %r" % box["line"][:200])
+                "protocol_mismatch",
+                "non-JSON reply: %r" % _clean_text(box["line"], 200))
 
     # -- convenience wrappers ----------------------------------------------
     def ping(self):

@@ -409,3 +409,101 @@ def test_factory_creates_gb28181_adapter():
     info2 = DeviceInfo(device_id="y", name="gb2", ip="127.0.0.1",
                        protocol="gb28181")
     assert isinstance(create_device_adapter(info2), GB28181Adapter)
+
+
+# --- security regression tests ----------------------------------------------
+
+def _server_with_device(password=PASSWORD):
+    """Server + one registered device, driven in-process (no sockets)."""
+    server = GB28181Server(sip_port=free_udp_port(), password=password)
+    device = InProcessDevice(server)
+    device.register(password=password)
+    assert server.get_device(DEVICE_ID).online
+    return server, device
+
+
+def test_message_from_unregistered_source_cannot_hijack():
+    server, device = _server_with_device()
+    # Attacker MESSAGE claiming the victim ID from another IP: no addr
+    # takeover, no catalog poisoning, device stays bound to 127.0.0.1.
+    body = ('<Response><CmdType>Catalog</CmdType>'
+            f"<DeviceID>{DEVICE_ID}</DeviceID>"
+            "<DeviceList Num=\"1\"><Item>"
+            f"<DeviceID>{CHANNEL_ID}</DeviceID><Name>evil</Name>"
+            "</Item></DeviceList></Response>")
+    text = device._request("MESSAGE", "34020000002000000001", body,
+                           "Application/MANSCDP+xml", cseq=50)
+    server._dispatch(parse_sip_message(text.encode()), ("10.9.9.9", 5060))
+    dev = server.get_device(DEVICE_ID)
+    assert dev.addr[0] == "127.0.0.1"
+    assert dev.channels == []
+    assert any("403" in t.splitlines()[0] for t in device.received)
+
+
+def test_message_cannot_create_device_without_register():
+    server = GB28181Server(sip_port=free_udp_port(), password=PASSWORD)
+    device = InProcessDevice(server)
+    device.keepalive()  # never registered: must not create an online device
+    assert server.get_device(DEVICE_ID) is None
+
+
+def test_deregister_requires_auth():
+    server, device = _server_with_device()
+    text = device._request("REGISTER", DOMAIN, extra=["Expires: 0"], cseq=60)
+    server._dispatch(parse_sip_message(text.encode()), ("127.0.0.1", 5099))
+    assert server.get_device(DEVICE_ID).online  # 401 challenge, still online
+    assert any("401" in t.splitlines()[0] for t in device.received[-1:])
+
+
+def test_digest_replay_with_forged_nonce_rejected():
+    server, device = _server_with_device()
+    # Correct password math but a nonce the server never issued -> 401.
+    uri = f"sip:{DOMAIN}"
+    response = build_digest_response(DEVICE_ID, PASSWORD, DOMAIN,
+                                     "deadbeef" * 4, "REGISTER", uri)
+    auth = (f'Authorization: Digest username="{DEVICE_ID}", realm="{DOMAIN}", '
+            f'nonce="{"deadbeef" * 4}", uri="{uri}", '
+            f'response="{response}", algorithm=MD5')
+    before = len(device.received)
+    text = device._request("REGISTER", DOMAIN,
+                           extra=["Expires: 3600", auth], cseq=61)
+    server._dispatch(parse_sip_message(text.encode()), ("10.9.9.8", 5060))
+    assert any("401" in t.splitlines()[0]
+               for t in device.received[before:])
+
+
+def test_xml_entity_and_injection_ids_rejected():
+    laughs = ('<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "xxxxxxxxxx">'
+              '<!ENTITY b "&a;&a;&a;">]><Response><CmdType>Catalog</CmdType>'
+              f"<DeviceID>{DEVICE_ID}</DeviceID></Response>")
+    assert parse_catalog_xml(laughs) == ("", [])
+    evil_id = "3402\r\nInjected: 1"
+    body = ("<Response><CmdType>Catalog</CmdType>"
+            f"<DeviceID>{DEVICE_ID}</DeviceID><DeviceList Num=\"1\"><Item>"
+            f"<DeviceID>{evil_id}</DeviceID><Name>x</Name>"
+            "</Item></DeviceList></Response>")
+    _, items = parse_catalog_xml(body)
+    assert items == []
+
+
+def test_malformed_sip_packets_rejected():
+    assert parse_sip_message(b"") is None
+    assert parse_sip_message(b"GARBAGE\r\n\r\n") is None
+    assert parse_sip_message(b"REGISTER sip:x SIP/9.9\r\n\r\n") is None
+    assert parse_sip_message(b"SIP/2.0 999 Nope\r\n\r\n") is None
+    many = b"REGISTER sip:x SIP/2.0\r\n" + b"X-A: 1\r\n" * 500 + b"\r\n"
+    assert parse_sip_message(many) is None
+    big_body = (b"MESSAGE sip:x SIP/2.0\r\nContent-Length: 99999999\r\n\r\n"
+                + b"x" * 100)
+    assert parse_sip_message(big_body) is None
+
+
+def test_rtp_payload_validation():
+    from adapters.gb28181.sip_server import RtpForwarder
+    ps = b"\x00\x00\x01\xba" + b"\x11" * 20
+    good = bytes([0x80, 96]) + b"\x00" * 10 + ps
+    assert RtpForwarder.rtp_payload(good) == ps
+    assert RtpForwarder.rtp_payload(bytes([0x00, 96]) + b"\x00" * 10 + ps) == b""
+    assert RtpForwarder.rtp_payload(bytes([0x80, 8]) + b"\x00" * 10 + ps) == b""
+    padded = bytes([0xA0, 96]) + b"\x00" * 10 + ps + b"\x00\x00\x03"
+    assert RtpForwarder.rtp_payload(padded) == ps

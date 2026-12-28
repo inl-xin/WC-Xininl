@@ -133,3 +133,50 @@ def test_real_bridge_script_reports_missing_dll():
         assert exc.value.code in ("dll_missing", "not_32bit_python")
     finally:
         c.close()
+
+
+# --- security regression tests ----------------------------------------------
+
+def test_bridge_rejects_type_confusion_and_unknown_cmds():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    script = os.path.join(root, "bridge32", "bridge32.py")
+    c = Bridge32Client(python32_path=sys.executable, bridge_script=script,
+                       timeout=5.0)
+    try:
+        for cmd, params in [
+            ("__class__", {}),
+            ("login", {"vendor": "dahua", "ip": "192.0.2.1", "port": 70000}),
+            ("login", {"vendor": "dahua", "ip": "192.0.2.1", "port": "37777"}),
+            ("login", {"vendor": "../dahua", "ip": "192.0.2.1"}),
+            ("preview", {"session": True, "channel": 1, "hwnd": 1}),
+            ("preview", {"session": 1, "channel": -1, "hwnd": 1}),
+            ("preview", {"session": 1, "channel": 1, "hwnd": "1; rm"}),
+            ("ptz", {"session": 1, "channel": 1, "command": "up",
+                      "speed": 999}),
+            ("ping", ["not", "a", "dict"]),
+        ]:
+            with pytest.raises(Bridge32Error):
+                c.call(cmd, params)
+        assert c.ping()["pong"] is True  # bridge survived all of it
+    finally:
+        c.close()
+
+
+def test_bridge_oversized_line_rejected_but_alive(tmp_path):
+    import subprocess
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    script = os.path.join(root, "bridge32", "bridge32.py")
+    proc = subprocess.Popen([sys.executable, "-I", script],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            text=True)
+    try:
+        proc.stdin.write('{"id":1,"cmd":"ping","params":{"x":"'
+                         + "A" * 200000 + '"}}\n')
+        proc.stdin.write('{"id":2,"cmd":"ping","params":{}}\n')
+        proc.stdin.flush()
+        first = json.loads(proc.stdout.readline())
+        second = json.loads(proc.stdout.readline())
+        assert first["ok"] is False
+        assert second["ok"] is True and second["id"] == 2
+    finally:
+        proc.kill()

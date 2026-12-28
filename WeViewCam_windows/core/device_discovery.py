@@ -117,6 +117,8 @@ def _sadp_err_desc(err: int) -> str:
 
 def _load_hik_sadp_dll(log_cb: Optional[Callable[[str], None]] = None):
     global _HIK_SADP_DLL
+    if sys.platform != "win32":
+        return None
     if _HIK_SADP_DLL is not None:
         return _HIK_SADP_DLL
     base = _app_base_dir()
@@ -172,16 +174,68 @@ class DiscoveredDevice:
 
 
 def list_local_ipv4_nics() -> List[str]:
-    """Return all non-loopback local IPv4 addresses on this machine."""
+    """Return all non-loopback local IPv4 addresses on this machine (Windows & Linux)."""
     ips: List[str] = []
+
+    def _add(ip: str) -> None:
+        ip = (ip or "").strip()
+        if ip and not ip.startswith("127.") and not ip.startswith("169.254.") and ip not in ips:
+            ips.append(ip)
+
+    if sys.platform != "win32":
+        try:
+            import array
+            import fcntl
+
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                max_bytes = 8192
+                names = array.array("B", b"\0" * max_bytes)
+                outbytes = struct.unpack(
+                    "iL",
+                    fcntl.ioctl(
+                        s.fileno(),
+                        0x8912,  # SIOCGIFCONF
+                        struct.pack("iL", max_bytes, names.buffer_info()[0]),
+                    ),
+                )[0]
+                namestr = names.tobytes()
+                step = 40 if struct.calcsize("P") == 8 else 32
+                for i in range(0, outbytes, step):
+                    _add(socket.inet_ntoa(namestr[i + 20 : i + 24]))
+            finally:
+                s.close()
+        except Exception:
+            pass
+
+        if not ips:
+            try:
+                import subprocess
+
+                out = subprocess.check_output(["ip", "-4", "-o", "addr", "show"], text=True, timeout=2.0)
+                for m in re.finditer(r"\binet\s+(\d+\.\d+\.\d+\.\d+)/", out):
+                    _add(m.group(1))
+            except Exception:
+                pass
+
     try:
         hostname = socket.gethostname()
         for info in socket.getaddrinfo(hostname, None, socket.AF_INET):
-            ip = info[4][0]
-            if ip and not ip.startswith("127.") and not ip.startswith("169.254.") and ip not in ips:
-                ips.append(ip)
+            _add(info[4][0])
     except Exception:
         pass
+
+    if not ips:
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            try:
+                s.connect(("239.255.255.250", 37020))
+                _add(s.getsockname()[0])
+            finally:
+                s.close()
+        except Exception:
+            pass
+
     return ips
 
 
@@ -284,11 +338,38 @@ def _send_multicast_per_nic(
     timeout: float,
     nic_ips: Optional[List[str]] = None,
     log_cb: Optional[Callable[[str], None]] = None,
+    also_broadcast: bool = True,
 ) -> List[Tuple[bytes, Tuple[str, int]]]:
-    """Bind one UDP socket per NIC IP so Windows never routes multicast out of the wrong adapter."""
+    """Bind UDP sockets per NIC IP; on Linux also listen on 0.0.0.0:port for multicast/broadcast replies."""
     target_nics = nic_ips if nic_ips else (list_local_ipv4_nics() or ["0.0.0.0"])
     sockets: List[socket.socket] = []
     responses: List[Tuple[bytes, Tuple[str, int]]] = []
+
+    if sys.platform != "win32":
+        # On Linux, sockets bound to a specific unicast IP drop multicast/broadcast replies.
+        # Open a 0.0.0.0:port receiver joined to group_ip on each target NIC.
+        try:
+            mcast_rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+            mcast_rx.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            if hasattr(socket, "SO_REUSEPORT"):
+                try:
+                    mcast_rx.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+                except Exception:
+                    pass
+            mcast_rx.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+            mcast_rx.bind(("0.0.0.0", port))
+            for local_ip in target_nics:
+                if local_ip != "0.0.0.0":
+                    try:
+                        mreq = socket.inet_aton(group_ip) + socket.inet_aton(local_ip)
+                        mcast_rx.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+                    except Exception:
+                        pass
+            mcast_rx.settimeout(0.05)
+            sockets.append(mcast_rx)
+        except Exception as exc:
+            if log_cb:
+                log_cb(tr("disccore.udp_listen_fail", port=port, err=exc))
 
     for local_ip in target_nics:
         try:
@@ -296,23 +377,28 @@ def _send_multicast_per_nic(
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
             sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, struct.pack("b", 4))
-            try:
-                sock.bind((local_ip, port))
-            except OSError:
+            if sys.platform != "win32":
                 sock.bind((local_ip, 0))
+            else:
+                try:
+                    sock.bind((local_ip, port))
+                except OSError:
+                    sock.bind((local_ip, 0))
             if local_ip != "0.0.0.0":
                 sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_IF, socket.inet_aton(local_ip))
+                if sys.platform == "win32":
+                    try:
+                        mreq = socket.inet_aton(group_ip) + socket.inet_aton(local_ip)
+                        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+                    except Exception:
+                        pass
+            sock.settimeout(0.05)
+            sock.sendto(payload, (group_ip, port))
+            if also_broadcast:
                 try:
-                    mreq = socket.inet_aton(group_ip) + socket.inet_aton(local_ip)
-                    sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, mreq)
+                    sock.sendto(payload, ("255.255.255.255", port))
                 except Exception:
                     pass
-            sock.settimeout(0.15)
-            sock.sendto(payload, (group_ip, port))
-            try:
-                sock.sendto(payload, ("255.255.255.255", port))
-            except Exception:
-                pass
             sockets.append(sock)
             if log_cb:
                 log_cb(tr("disccore.udp_sent", local_ip=local_ip, port=port, group_ip=group_ip))
@@ -345,7 +431,8 @@ def _ensure_dahua_sdk(log_cb: Optional[Callable[[str], None]] = None) -> bool:
     if _DAHUA_SDK_READY:
         return True
     base = _app_base_dir()
-    sdk_dir = os.path.join(base, "sdk", "dahua", "win64")
+    plat_dir = "win64" if sys.platform == "win32" else "linux64"
+    sdk_dir = os.path.join(base, "sdk", "dahua", plat_dir)
     if os.path.isdir(sdk_dir):
         if base not in sys.path:
             sys.path.insert(0, base)
@@ -536,6 +623,7 @@ def _send_sadp_command(
     timeout: float = 3.5,
     nic_ips: Optional[List[str]] = None,
     log_cb: Optional[Callable[[str], None]] = None,
+    match_uuid: Optional[str] = None,
 ) -> Optional[str]:
     resps = _send_multicast_per_nic(
         SADP_MULTICAST_IP,
@@ -544,14 +632,161 @@ def _send_sadp_command(
         timeout=timeout,
         nic_ips=nic_ips,
         log_cb=log_cb,
+        also_broadcast=False,
     )
+    matched_txt: Optional[str] = None
+    fallback_txt: Optional[str] = None
     for raw, _addr in resps:
         txt = raw.decode("utf-8", errors="replace")
         if "<ProbeMatch>" in txt or "<Result>" in txt or "<ErrorCode>" in txt:
-            if log_cb:
-                log_cb(f"[SADP 响应] {txt[:260]}")
-            return txt
-    return None
+            if match_uuid and match_uuid.upper() in txt.upper():
+                # Keep the latest matching response (e.g. if multiple NICs reach the same camera during exchangecode)
+                matched_txt = txt
+            elif fallback_txt is None:
+                fallback_txt = txt
+    if matched_txt:
+        if log_cb:
+            log_cb(f"[SADP 响应] {matched_txt[:260]}")
+        return matched_txt
+    if fallback_txt and not match_uuid:
+        if log_cb:
+            log_cb(f"[SADP 响应] {fallback_txt[:260]}")
+        return fallback_txt
+    if fallback_txt and log_cb:
+        log_cb(f"[SADP 响应(未匹配UUID)] {fallback_txt[:260]}")
+    return None if match_uuid else fallback_txt
+
+
+def _sadp_aes_ecb_encrypt(aes_key: bytes, data: bytes) -> bytes:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    key = aes_key[:16].ljust(16, b"\x00")
+    cipher = Cipher(algorithms.AES(key), modes.ECB())
+    enc = cipher.encryptor()
+    return enc.update(data) + enc.finalize()
+
+
+def _sadp_aes_cbc_encrypt(aes_key: bytes, data: bytes, iv: bytes = b"\x00" * 16) -> bytes:
+    from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+    key = aes_key[:16].ljust(16, b"\x00")
+    cipher = Cipher(algorithms.AES(key), modes.CBC(iv[:16].ljust(16, b"\x00")))
+    enc = cipher.encryptor()
+    return enc.update(data) + enc.finalize()
+
+
+def _pkcs7_pad_16(data: bytes) -> bytes:
+    pad_len = 16 - (len(data) % 16)
+    return data + bytes([pad_len] * pad_len)
+
+
+def _zero_pad_16(data: bytes) -> bytes:
+    if len(data) == 0:
+        return b"\x00" * 16
+    rem = len(data) % 16
+    return data if rem == 0 else data + b"\x00" * (16 - rem)
+
+
+def _sadp_exchange_aes_key(
+    mac: str,
+    nic_ips: Optional[List[str]] = None,
+    log_cb: Optional[Callable[[str], None]] = None,
+) -> Optional[bytes]:
+    """Perform SADP v2/v3 RSA-1024 exchangecode handshake to obtain 16-byte AES session key."""
+    if not mac:
+        return None
+    try:
+        os.environ.setdefault("CRYPTOGRAPHY_OPENSSL_NO_LEGACY", "1")
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import padding as asym_padding, rsa
+
+        private_key = rsa.generate_private_key(public_exponent=65537, key_size=1024)
+        pub_der = private_key.public_key().public_bytes(
+            encoding=serialization.Encoding.DER,
+            format=serialization.PublicFormat.PKCS1,
+        )
+        pub_b64 = base64.b64encode(pub_der).decode("ascii")
+        uid = str(uuid.uuid4()).upper()
+        xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            f"<Probe><Uuid>{uid}</Uuid><MAC>{mac}</MAC>"
+            f"<Types>exchangecode</Types><Code>{pub_b64}</Code></Probe>"
+        )
+        resp = _send_sadp_command(xml, timeout=3.0, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
+        if not resp or "<Result>success</Result>" not in resp:
+            return None
+        code_b64 = _extract_xml_tag(resp, "Code")
+        if not code_b64:
+            return None
+        enc_key = base64.b64decode(code_b64)
+        aes_key = private_key.decrypt(enc_key, asym_padding.PKCS1v15())
+        if log_cb:
+            is_hex = len(aes_key) == 32 and all(b in b"0123456789abcdefABCDEF" for b in aes_key)
+            log_cb(f"[SADP] exchangecode 密钥交换成功 (key_len={len(aes_key)}, ascii_hex={is_hex})")
+        return aes_key
+    except Exception as exc:
+        if log_cb:
+            log_cb(f"[SADP] exchangecode 异常: {exc}")
+        return None
+
+
+def _derive_sadp_aes_key_and_prefix(aes_key: bytes) -> Tuple[bytes, bytes]:
+    """Decode 32-byte ASCII hex session key from exchangecode into (16B AES-128 key, 16B challenge prefix)."""
+    if len(aes_key) == 32:
+        try:
+            txt = aes_key.decode("ascii").strip()
+            if len(txt) == 32 and all(c in "0123456789abcdefABCDEF" for c in txt):
+                return bytes.fromhex(txt), aes_key[:16]
+        except Exception:
+            pass
+    key16 = aes_key[:16].ljust(16, b"\x00")
+    return key16, key16
+
+
+def _sadp_encrypted_activate(
+    device: DiscoveredDevice,
+    admin_password: str,
+    nic_ips: Optional[List[str]] = None,
+    log_cb: Optional[Callable[[str], None]] = None,
+) -> Tuple[bool, str]:
+    pwd_bytes = admin_password.encode("utf-8")
+    p_zero = _zero_pad_16(pwd_bytes)
+    p_pkcs7 = _pkcs7_pad_16(pwd_bytes)
+
+    def _build_candidates(aes_key: bytes) -> List[Tuple[str, bytes]]:
+        raw16 = aes_key[:16].ljust(16, b"\x00")
+        raw_iv = aes_key[16:32].ljust(16, b"\x00") if len(aes_key) >= 32 else b"\x00" * 16
+        hex16, hex_prefix = _derive_sadp_aes_key_and_prefix(aes_key)
+        return [
+            ("ecb_raw16_prefix_zero", _sadp_aes_ecb_encrypt(raw16, raw16 + p_zero)),
+            ("cbc_raw16_prefix_zero", _sadp_aes_cbc_encrypt(raw16, raw16 + p_zero)),
+            ("ecb_hex16_prefix_zero", _sadp_aes_ecb_encrypt(hex16, hex_prefix + p_zero)),
+            ("cbc_hex16_prefix_zero", _sadp_aes_cbc_encrypt(hex16, hex_prefix + p_zero)),
+            ("cbc_raw16_iv2_prefix_zero", _sadp_aes_cbc_encrypt(raw16, raw16 + p_zero, iv=raw_iv)),
+            ("ecb_raw16_zero", _sadp_aes_ecb_encrypt(raw16, p_zero)),
+            ("ecb_raw16_pkcs7", _sadp_aes_ecb_encrypt(raw16, p_pkcs7)),
+        ]
+
+    last_resp = ""
+    # Fetch fresh exchangecode key per attempt in case camera invalidates single-use key on first failure.
+    for idx in range(7):
+        aes_key = _sadp_exchange_aes_key(device.mac, nic_ips=nic_ips, log_cb=log_cb)
+        if not aes_key:
+            return False, tr("disccore.sadp_no_aes_key")
+        mode_name, enc_bytes = _build_candidates(aes_key)[idx]
+        enc_b64 = base64.b64encode(enc_bytes).decode("ascii")
+        uid = str(uuid.uuid4()).upper()
+        xml = (
+            '<?xml version="1.0" encoding="utf-8"?>'
+            f"<Probe><Uuid>{uid}</Uuid><MAC>{device.mac}</MAC>"
+            f"<Types>activate</Types><Password>{enc_b64}</Password></Probe>"
+        )
+        resp = _send_sadp_command(xml, timeout=3.0, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
+        last_resp = resp or ""
+        if resp and ("<Result>success</Result>" in resp or "<Activated>true</Activated>" in resp):
+            return True, tr("disccore.hik_sadp_enc_act_ok", ip=device.ip, mode=mode_name)
+    err_desc = _extract_xml_tag(last_resp, "ErrorDescription") or _extract_xml_tag(last_resp, "Result")
+    return False, tr("disccore.sadp_enc_act_fail", reason=err_desc or tr("disccore.no_response"))
 
 
 def _build_isapi_ipv4_xml(new_ip: str, netmask: str, gateway: str) -> str:
@@ -655,7 +890,7 @@ def activate_device(
             sadp.SADP_Stop()
             if ok:
                 device.activated = True
-                return True, tr("disccore.hik_sadp_enc_act_ok", ip=device.ip, mode="Sadp.dll")
+                return True, f"海康设备 {device.ip} (Sadp.dll) 激活成功"
             if log_cb:
                 log_cb(f"[HikSADP] SADP_ActivateDevice 失败 err={err}")
         except Exception as exc:
@@ -666,6 +901,13 @@ def activate_device(
             except Exception:
                 pass
 
+    # 1. Try pure-Python SADP exchangecode + AES encrypted activation (cross-subnet L2 multicast!)
+    ok_enc, msg_enc = _sadp_encrypted_activate(device, admin_password, nic_ips=nic_ips, log_cb=log_cb)
+    if ok_enc:
+        device.activated = True
+        return True, msg_enc
+
+    # 2. Legacy plaintext SADP XML fallback (older unencrypted firmware)
     uid = str(uuid.uuid4()).upper()
     xml = (
         '<?xml version="1.0" encoding="utf-8"?>'
@@ -673,20 +915,119 @@ def activate_device(
         f"<MAC>{device.mac}</MAC>"
         f"<Password>{admin_password}</Password><PW>{admin_password}</PW></Probe>"
     )
-    resp = _send_sadp_command(xml, timeout=3.5, nic_ips=nic_ips, log_cb=log_cb)
+    resp = _send_sadp_command(xml, timeout=3.5, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
     if resp and ("<Result>success</Result>" in resp or "<Activated>true</Activated>" in resp):
         device.activated = True
         return True, tr("disccore.act_ok_mac", ip=device.ip, mac=device.mac)
     err_desc = _extract_xml_tag(resp or "", "ErrorDescription") or _extract_xml_tag(resp or "", "Result")
-    if device.encrypted_sadp:
-        return False, tr(
-            "disccore.act_need_enc",
-            ip=device.ip,
-            err_desc=err_desc or tr("disccore.no_response"),
-            msg_hc="Sadp.dll",
-            msg_isapi="Web/ISAPI",
+
+    # Fallback 1: HCNetSDK NET_DVR_ActivateDevice (handles encrypted activation when IP is reachable)
+    ok_hc, msg_hc = _hcnetsdk_activate_device(device, admin_password, log_cb=log_cb)
+    if ok_hc:
+        device.activated = True
+        return True, msg_hc
+
+    # Fallback 2: ISAPI PUT /ISAPI/System/activate (when HTTP port is reachable on same subnet)
+    ok_isapi, msg_isapi = _isapi_activate_device(device, admin_password, log_cb=log_cb)
+    if ok_isapi:
+        device.activated = True
+        return True, msg_isapi
+
+    if device.encrypted_sadp or err_desc == "failed":
+        return (
+            False,
+            tr(
+                "disccore.act_need_enc",
+                ip=device.ip,
+                err_desc=err_desc or tr("disccore.no_response"),
+                msg_hc=msg_hc,
+                msg_isapi=msg_isapi,
+            ),
         )
     return False, tr("disccore.act_no_confirm", ip=device.ip, reason=err_desc or tr("disccore.act_check_pwd_l2"))
+
+
+class _NET_DVR_ACTIVATECFG(ctypes.Structure):
+    _fields_ = [
+        ("dwSize", ctypes.c_uint32),
+        ("sPassword", ctypes.c_ubyte * 16),
+        ("byRes", ctypes.c_ubyte * 108),
+    ]
+
+
+def _hcnetsdk_activate_device(
+    device: DiscoveredDevice,
+    admin_password: str,
+    log_cb: Optional[Callable[[str], None]] = None,
+) -> Tuple[bool, str]:
+    if not device.ip:
+        return False, "HCNetSDK 缺少设备 IP"
+    plat_dir = "win64" if sys.platform == "win32" else "linux64"
+    lib_name = "HCNetSDK.dll" if sys.platform == "win32" else "libhcnetsdk.so"
+    sdk_dir = os.path.join(_app_base_dir(), "sdk", "hikvision", plat_dir)
+    dll_path = os.path.join(sdk_dir, lib_name)
+    if not os.path.isfile(dll_path):
+        return False, f"未找到 {lib_name}"
+    try:
+        if hasattr(os, "add_dll_directory"):
+            os.add_dll_directory(sdk_dir)
+        hc = ctypes.WinDLL(dll_path) if sys.platform == "win32" else ctypes.CDLL(dll_path)
+        if not hasattr(hc, "NET_DVR_ActivateDevice"):
+            return False, f"{lib_name} 无 NET_DVR_ActivateDevice"
+        hc.NET_DVR_Init()
+        try:
+            cfg = _NET_DVR_ACTIVATECFG()
+            cfg.dwSize = ctypes.sizeof(cfg)
+            pwd_bytes = admin_password.encode("utf-8")[:15]
+            for i, b in enumerate(pwd_bytes):
+                cfg.sPassword[i] = b
+            ok = bool(
+                hc.NET_DVR_ActivateDevice(
+                    device.ip.encode("utf-8"),
+                    ctypes.c_uint16(int(device.port or 8000)),
+                    ctypes.byref(cfg),
+                )
+            )
+            err = hc.NET_DVR_GetLastError()
+            if log_cb:
+                log_cb(f"[HCNetSDK] NET_DVR_ActivateDevice({device.ip}:{device.port or 8000}) ok={ok} err={err}")
+            if ok:
+                return True, f"海康设备 {device.ip} (HCNetSDK) 激活成功"
+            return False, f"HCNetSDK 激活失败 err={err}"
+        finally:
+            hc.NET_DVR_Cleanup()
+    except Exception as exc:
+        if log_cb:
+            log_cb(f"[HCNetSDK] NET_DVR_ActivateDevice 异常: {exc}")
+        return False, f"HCNetSDK 激活异常: {exc}"
+
+
+def _isapi_activate_device(
+    device: DiscoveredDevice,
+    admin_password: str,
+    log_cb: Optional[Callable[[str], None]] = None,
+) -> Tuple[bool, str]:
+    if not device.ip:
+        return False, "ISAPI 缺少设备 IP"
+    url = f"http://{device.ip}:{device.http_port or 80}/ISAPI/System/activate"
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        f"<ActivateInfo><password>{admin_password}</password></ActivateInfo>"
+    ).encode("utf-8")
+    try:
+        req = urllib.request.Request(url, data=body, method="PUT")
+        req.add_header("Content-Type", "application/xml")
+        with urllib.request.urlopen(req, timeout=3.5) as resp:
+            txt = resp.read().decode("utf-8", errors="replace")
+            if log_cb:
+                log_cb(f"[ISAPI PUT {url}] {resp.status} {txt[:160]}")
+            if resp.status in (200, 201):
+                return True, f"海康设备 {device.ip} (ISAPI) 激活成功"
+    except Exception as exc:
+        if log_cb:
+            log_cb(f"[ISAPI PUT {url}] 失败: {exc}")
+        return False, f"ISAPI 激活失败: {exc}"
+    return False, "ISAPI 激活未返回成功"
 
 
 def modify_device_ip(
@@ -799,12 +1140,12 @@ def modify_device_ip(
                 device.ip = new_ip
                 device.netmask = mask
                 device.gateway = gw
-                return True, tr("disccore.sadp_ip_ok", ip=new_ip)
+                return True, f"海康 Sadp.dll 改 IP 成功: {new_ip}"
             err_text = _sadp_err_desc(err)
             if log_cb:
-                log_cb(f"[HikSADP] SADP_ModifyDeviceNetParam {tr('common.failed')} err={err} ({err_text})")
+                log_cb(f"[HikSADP] SADP_ModifyDeviceNetParam 失败 err={err} ({err_text})")
             if err in (2007, 2009, 2010, 2014):
-                return False, f"Sadp.dll: {err_text} (err={err})"
+                return False, f"海康 Sadp.dll 改 IP 失败: {err_text} (err={err})"
         except Exception as exc:
             if log_cb:
                 log_cb(f"[HikSADP] SADP_ModifyDeviceNetParam 异常: {exc}")
@@ -813,8 +1154,65 @@ def modify_device_ip(
             except Exception:
                 pass
 
+    # 1. Pure-Python SADP update with Base64(MD5(password)) (matches official Sadp.dll Packet #16)
+    import hashlib
+
+    md5_pwd_b64 = base64.b64encode(hashlib.md5((admin_password or "").encode("utf-8")).digest()).decode("ascii")
+    uid = str(uuid.uuid4()).upper()
+    xml_md5 = (
+        '<?xml version="1.0" encoding="utf-8"?>'
+        f"<Probe><Uuid>{uid}</Uuid><Types>update</Types><PWErrorParse>true</PWErrorParse>"
+        f"<MAC>{device.mac}</MAC><Password>{md5_pwd_b64}</Password>"
+        f"<IPv4Address>{new_ip}</IPv4Address><CommandPort>{device.port or 8000}</CommandPort>"
+        f"<IPv4SubnetMask>{mask}</IPv4SubnetMask><IPv4Gateway>{gw}</IPv4Gateway>"
+        f"<IPv6Address>{device.ipv6_address or '::'}</IPv6Address>"
+        f"<IPv6Gateway>{device.ipv6_gateway or '::'}</IPv6Gateway>"
+        f"<IPv6MaskLen>{device.ipv6_mask_len}</IPv6MaskLen>"
+        f"<DHCP>false</DHCP><HttpPort>{device.http_port or 80}</HttpPort></Probe>"
+    )
+    resp = _send_sadp_command(xml_md5, timeout=2.5, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
+    if resp and ("<Result>success</Result>" in resp or new_ip in resp):
+        device.ip = new_ip
+        device.netmask = mask
+        device.gateway = gw
+        return True, tr("disccore.sadp_ip_ok", ip=new_ip)
+
+    # 2. Pure-Python SADP exchangecode + AES encrypted update fallback (newer firmware)
+    aes_key = _sadp_exchange_aes_key(device.mac, nic_ips=nic_ips, log_cb=log_cb)
+    if aes_key:
+        pwd_bytes = (admin_password or "").encode("utf-8")
+        raw16 = aes_key[:16].ljust(16, b"\x00")
+        hex16, _prefix16 = _derive_sadp_aes_key_and_prefix(aes_key)
+        p_zero = _zero_pad_16(pwd_bytes)
+        p_pkcs7 = _pkcs7_pad_16(pwd_bytes)
+        for enc_bytes in (
+            _sadp_aes_cbc_encrypt(raw16, p_zero),
+            _sadp_aes_ecb_encrypt(hex16, p_zero),
+            _sadp_aes_ecb_encrypt(raw16, p_pkcs7),
+            _sadp_aes_ecb_encrypt(hex16, p_pkcs7),
+        ):
+            enc_b64 = base64.b64encode(enc_bytes).decode("ascii")
+            uid = str(uuid.uuid4()).upper()
+            xml = (
+                '<?xml version="1.0" encoding="utf-8"?>'
+                f"<Probe><Uuid>{uid}</Uuid><Types>update</Types><PWErrorParse>true</PWErrorParse>"
+                f"<MAC>{device.mac}</MAC><Password>{enc_b64}</Password>"
+                f"<IPv4Address>{new_ip}</IPv4Address><CommandPort>{device.port or 8000}</CommandPort>"
+                f"<IPv4SubnetMask>{mask}</IPv4SubnetMask><IPv4Gateway>{gw}</IPv4Gateway>"
+                f"<IPv6Address>{device.ipv6_address or '::'}</IPv6Address>"
+                f"<IPv6Gateway>{device.ipv6_gateway or '::'}</IPv6Gateway>"
+                f"<IPv6MaskLen>{device.ipv6_mask_len}</IPv6MaskLen>"
+                f"<DHCP>false</DHCP><HttpPort>{device.http_port or 80}</HttpPort></Probe>"
+            )
+            resp = _send_sadp_command(xml, timeout=2.5, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
+            if resp and ("<Result>success</Result>" in resp or new_ip in resp):
+                device.ip = new_ip
+                device.netmask = mask
+                device.gateway = gw
+                return True, tr("disccore.sadp_enc_ip_ok", ip=new_ip)
+
+    # 2. Legacy Base64 / plaintext <PW> fallback
     b64_pwd = base64.b64encode((admin_password or "").encode("utf-8")).decode("ascii")
-    resp = None
     for pw_val in (b64_pwd, admin_password or ""):
         uid = str(uuid.uuid4()).upper()
         xml = (
@@ -828,7 +1226,7 @@ def modify_device_ip(
             f"<IPv6Gateway>{device.ipv6_gateway or '::'}</IPv6Gateway>"
             f"<IPv6MaskLen>{device.ipv6_mask_len}</IPv6MaskLen></Probe>"
         )
-        resp = _send_sadp_command(xml, timeout=2.5, nic_ips=nic_ips, log_cb=log_cb)
+        resp = _send_sadp_command(xml, timeout=2.5, nic_ips=nic_ips, log_cb=log_cb, match_uuid=uid)
         if resp and ("<Result>success</Result>" in resp or new_ip in resp):
             device.ip = new_ip
             device.netmask = mask
@@ -851,12 +1249,19 @@ class _NET_CTRL_RESTORE_DEFAULT(ctypes.Structure):
     ]
 
 
+def _emit_log(log_cb: Optional[Callable[[str], None]], msg: str) -> None:
+    logger.info(msg)
+    if log_cb:
+        log_cb(msg)
+
+
 def _dahua_factory_reset(
     device: DiscoveredDevice,
     admin_password: str,
     log_cb: Optional[Callable[[str], None]] = None,
 ) -> Tuple[bool, str]:
-    """Factory reset a Dahua / Imou device via NetSDK (RESTOREDEFAULT_EX -> RESTOREDEFAULT) or HTTP CGI fallback."""
+    """Factory reset a Dahua / Imou device via NetSDK (RESTOREDEFAULT -> RESTOREDEFAULT_EX) or HTTP CGI fallback."""
+    _emit_log(log_cb, f"[Dahua] 开始恢复出厂: ip={device.ip} port={device.port} http={device.http_port} mac={device.mac}")
     if _ensure_dahua_sdk(log_cb):
         try:
             from adapters.dahua.NetSDK.SDK_Enum import CtrlType, EM_LOGIN_SPAC_CAP_TYPE, EM_RESTORE_TYPE
@@ -879,13 +1284,12 @@ def _dahua_factory_reset(
             err_msg = ""
             for _attempt in range(2):
                 login_id, _, err_msg = _DAHUA_NETSDK.LoginWithHighLevelSecurity(in_l, out_l)
+                _emit_log(log_cb, f"[Dahua] Login attempt={_attempt + 1} login_id={login_id} err={err_msg}")
                 if login_id:
                     break
                 time.sleep(0.4)
             if login_id:
                 try:
-                    # 1. Primary: RESTOREDEFAULT (110) with EM_RESTORE_ALL (0x80000000)
-                    # Proven on Dahua / Imou (e.g. TD1P) to restore network/config defaults.
                     restore_mask = ctypes.c_uint32(int(EM_RESTORE_TYPE.EM_RESTORE_ALL))
                     ok = bool(
                         _DAHUA_NETSDK.ControlDevice(
@@ -896,10 +1300,8 @@ def _dahua_factory_reset(
                         )
                     )
                     err = _DAHUA_NETSDK.GetLastError()
-                    if log_cb:
-                        log_cb(f"[Dahua] ControlDevice(RESTOREDEFAULT) ok={ok} err={err}")
+                    _emit_log(log_cb, f"[Dahua] ControlDevice(RESTOREDEFAULT, 0x80000000) ok={ok} err={err}")
 
-                    # 2. Fallback: RESTOREDEFAULT_EX (407)
                     if not ok:
                         ex_param = _NET_CTRL_RESTORE_DEFAULT()
                         ex_param.dwSize = ctypes.sizeof(ex_param)
@@ -913,12 +1315,13 @@ def _dahua_factory_reset(
                             )
                         )
                         err = _DAHUA_NETSDK.GetLastError()
-                        if log_cb:
-                            log_cb(f"[Dahua] ControlDevice(RESTOREDEFAULT_EX) ok={ok} err={err}")
+                        _emit_log(log_cb, f"[Dahua] ControlDevice(RESTOREDEFAULT_EX) ok={ok} err={err}")
 
                     if ok:
                         _DAHUA_NETSDK.Logout(login_id)
                         login_id = 0
+                        # Some Imou firmwares (e.g. TD1P) do not reboot on the first RESTOREDEFAULT.
+                        # Wait briefly and probe TCP port; if still alive, re-login and send once more.
                         time.sleep(1.2)
                         still_alive = False
                         try:
@@ -926,12 +1329,10 @@ def _dahua_factory_reset(
                                 still_alive = True
                         except Exception:
                             still_alive = False
-                        if log_cb:
-                            log_cb(f"[Dahua] 首次指令后端口存活探测 still_alive={still_alive}")
+                        _emit_log(log_cb, f"[Dahua] 首次指令后端口存活探测 still_alive={still_alive}")
                         if still_alive:
                             login_id2, _, _ = _DAHUA_NETSDK.LoginWithHighLevelSecurity(in_l, out_l)
-                            if log_cb:
-                                log_cb(f"[Dahua] 二次确认登录 login_id={login_id2}")
+                            _emit_log(log_cb, f"[Dahua] 二次确认登录 login_id={login_id2}")
                             if login_id2:
                                 try:
                                     ok2 = bool(
@@ -943,8 +1344,7 @@ def _dahua_factory_reset(
                                         )
                                     )
                                     err2 = _DAHUA_NETSDK.GetLastError()
-                                    if log_cb:
-                                        log_cb(f"[Dahua] 二次 ControlDevice(RESTOREDEFAULT) ok={ok2} err={err2}")
+                                    _emit_log(log_cb, f"[Dahua] 二次 ControlDevice(RESTOREDEFAULT) ok={ok2} err={err2}")
                                 finally:
                                     try:
                                         _DAHUA_NETSDK.Logout(login_id2)
@@ -958,16 +1358,14 @@ def _dahua_factory_reset(
                     if login_id:
                         try:
                             _DAHUA_NETSDK.Logout(login_id)
+                            _emit_log(log_cb, f"[Dahua] Logout({login_id}) 完成")
                         except Exception:
                             pass
             else:
-                if log_cb:
-                    log_cb(f"[Dahua] 登录 {device.ip}:{device.port} 失败: {err_msg}")
+                _emit_log(log_cb, f"[Dahua] 登录 {device.ip}:{device.port} 失败: {err_msg}")
         except Exception as exc:
-            if log_cb:
-                log_cb(f"[Dahua] NetSDK 恢复出厂异常: {exc}")
+            _emit_log(log_cb, f"[Dahua] NetSDK 恢复出厂异常: {exc}")
 
-    # HTTP Digest CGI fallback
     cgi_urls = [
         f"http://{device.ip}:{device.http_port or 80}/cgi-bin/magicBox.cgi?action=resetSystemEx&type=all",
         f"http://{device.ip}:{device.http_port or 80}/cgi-bin/magicBox.cgi?action=resetSystem",
@@ -981,14 +1379,12 @@ def _dahua_factory_reset(
             req = urllib.request.Request(url, method="GET")
             with opener.open(req, timeout=5.0) as resp:
                 txt = resp.read().decode("utf-8", errors="replace").strip()
-                if log_cb:
-                    log_cb(f"[Dahua CGI {url}] {resp.status} {txt[:120]}")
+                _emit_log(log_cb, f"[Dahua CGI {url}] {resp.status} {txt[:120]}")
                 if resp.status == 200 and "OK" in txt.upper():
                     return True, tr("disccore.dahua_cgi_reset_ok", ip=device.ip)
         except Exception as exc:
             last_err = str(exc)
-            if log_cb:
-                log_cb(f"[Dahua CGI {url}] {tr('common.failed')}: {exc}")
+            _emit_log(log_cb, f"[Dahua CGI {url}] {tr('common.failed')}: {exc}")
 
     return False, tr("disccore.dahua_reset_fail", reason=last_err or tr("disccore.sdk_no_success"))
 
@@ -1006,13 +1402,15 @@ def factory_reset_device(
     if device.protocol != "hikvision":
         return False, tr("disccore.reset_proto_unsupported", proto=device.protocol)
 
-    sdk_dir = os.path.join(_app_base_dir(), "sdk", "hikvision", "win64")
-    dll_path = os.path.join(sdk_dir, "HCNetSDK.dll")
+    plat_dir = "win64" if sys.platform == "win32" else "linux64"
+    lib_name = "HCNetSDK.dll" if sys.platform == "win32" else "libhcnetsdk.so"
+    sdk_dir = os.path.join(_app_base_dir(), "sdk", "hikvision", plat_dir)
+    dll_path = os.path.join(sdk_dir, lib_name)
     if os.path.isfile(dll_path):
         try:
             if hasattr(os, "add_dll_directory"):
                 os.add_dll_directory(sdk_dir)
-            hc = ctypes.WinDLL(dll_path)
+            hc = ctypes.WinDLL(dll_path) if sys.platform == "win32" else ctypes.CDLL(dll_path)
             hc.NET_DVR_Init()
             dev_buf = ctypes.create_string_buffer(256)
             hc.NET_DVR_Login_V30.restype = ctypes.c_int32
