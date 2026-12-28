@@ -28,7 +28,7 @@ class DahuaAdapter(BaseDeviceAdapter):
 
     def __init__(self, device_info: DeviceInfo):
         super().__init__(device_info)
-        self.driver = DahuaNativeDriver()
+        self._driver = None  # lazy: SDK loads on first use
         self._login_handle = -1
         self._device_raw_info = None
         self._player_mgr = RtspPlayerManager.get_instance()
@@ -36,6 +36,16 @@ class DahuaAdapter(BaseDeviceAdapter):
         self._active_rtsp_playbacks: Dict[int, int] = {}
         self._active_sdk_plays: Dict[int, int] = {}
         self._active_sdk_playbacks: Dict[int, int] = {}
+
+    @property
+    def driver(self):
+        if self._driver is None:
+            self._driver = DahuaNativeDriver()
+        return self._driver
+
+    @driver.setter
+    def driver(self, value):
+        self._driver = value
 
     def login(self) -> bool:
         logger.info(f"正在连接大华设备 [{self.device_info.name}] {self.device_info.ip}:{self.device_info.port}")
