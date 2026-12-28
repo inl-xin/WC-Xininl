@@ -1,0 +1,21 @@
+# WC-Xininl / WeViewCam desktop dependencies (pinned).
+# Verified against actual imports in WeViewCam_windows/ and WeViewCam_ubuntu/:
+#   PyQt5 (UI), openpyxl (Excel ledger import/export), onvif-zeep + zeep
+#   (ONVIF), python-vlc (libvlc binding), opencv-python/cv2 (RTSP frames),
+#   cryptography (SADP exchangecode AES/RSA), psutil (system monitor).
+# Platform files WeViewCam_windows/requirements.txt and
+# WeViewCam_ubuntu/requirements.txt carry the same pins.
+PyQt5==5.15.11
+openpyxl==3.1.5
+onvif-zeep==0.2.12
+zeep==4.2.1
+python-vlc==3.0.21203
+opencv-python==4.10.0.84
+cryptography==43.0.3
+psutil==6.1.0
+
+# Build / packaging (Windows portable build via pack.py)
+PyInstaller==6.11.1; sys_platform == "win32"
+
+# Tests
+pytest==8.3.4
