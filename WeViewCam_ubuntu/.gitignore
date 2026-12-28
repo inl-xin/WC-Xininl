@@ -46,3 +46,10 @@ logs/
 weviewcam_windows_release/
 HCNetSDK*.zip
 HCNetSDKV6.1.11.30*
+
+# Vendor SDK binaries: proprietary, not distributed with this repo (see ../README.md)
+sdk/
+
+# Private device config (template in config_template/ is tracked)
+config/devices.json
+!config_template/devices.json

@@ -11,6 +11,7 @@
 - 局域网扫描发现设备（海康 SADP、大华搜索、ONVIF WS-Discovery）
 - 多分屏实时预览、录像回放、云台控制
 - 旧模拟录像机兼容（经典登录/预览接口回退 + 32 位 SDK 桥接进程）
+- 设备凭据加密存储（机器绑定密钥），日志自动脱敏
 - Google Material 风格界面，Windows 便携版解压双击可用
 
 ## SDK 说明 / Vendor SDKs
@@ -23,13 +24,13 @@
 - 天地伟业：`WeViewCam_windows/sdk/tiandy/win64/`（NVSSDK.dll 等）
 - VLC：`WeViewCam_windows/sdk/vlc/`
 
-没有 SDK 时对应品牌自动进入模拟模式，ONVIF/GB28181 不受影响。
+没有 SDK 时对应品牌自动进入模拟模式，ONVIF/GB28181 不受影响。打包缺 SDK 会明确警告，`pack.py --require-sdk` 可强制要求齐全。
 
 ## 运行 / Run
 
-Windows: `pip install PyQt5 openpyxl onvif-zeep python-vlc opencv-python`，然后 `python WeViewCam_windows/main.py`。打包：`python WeViewCam_windows/pack.py`。
-Ubuntu: 同上，入口 `WeViewCam_ubuntu/main.py`。
+`pip install -r requirements.txt` 后运行 `python WeViewCam_windows/main.py`（Ubuntu 入口 `WeViewCam_ubuntu/main.py`）。打包：`python WeViewCam_windows/pack.py`。
+双平台共享代码同步检查：`python tools/sync_platforms.py --check`。
 
 ## 来源 / Credits
 
-本项目基于开源项目 [WeViewCam](https://github.com/langdalebecks204-bit/WeViewCam)（MIT 协议）二次开发：保留其统一设备树、ONVIF/RTSP 与局域网发现等基础，在此之上新增台账字段、清单导入品牌推断、全品牌自动识别、宇视/天地伟业原生适配、GB28181 国标接入、32 位旧机桥接与 Google Material 界面。原项目版权归其作者所有，LICENSE 随仓库保留。
+本项目基于开源项目 [WeViewCam](https://github.com/langdalebecks204-bit/WeViewCam)（MIT 协议）二次开发：保留其统一设备树、ONVIF/RTSP 与局域网发现等基础，在此之上新增台账字段、清单导入品牌推断、全品牌自动识别、宇视/天地伟业原生适配、GB28181 国标接入、32 位旧机桥接、凭据加密与 Google Material 界面。原项目版权归其作者所有，LICENSE 随仓库保留。

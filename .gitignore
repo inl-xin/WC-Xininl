@@ -1,7 +1,10 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+logs/
 config/devices.json
-sdk/
-bridge32/python32/
-bridge32/sdk32/
+WeViewCam_*/config/devices.json
+WeViewCam_*/sdk/
+**/bridge32/python32/
+**/bridge32/sdk32/
 *.log
