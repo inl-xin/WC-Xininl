@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+config/devices.json
+sdk/
+bridge32/python32/
+bridge32/sdk32/
+*.log
